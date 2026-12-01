@@ -1,0 +1,26 @@
+[data-special-theme="santinhas"]{--bg:#150d18;--card:#251520;--lime:#f3d29a;--purple:#e8a0b0;--muted:#d2bec9;--border:#65404b;--theme-glint:#fff1c7;--theme-shadow:#e7b66c;--theme-cycle:14s}
+.santinhas-hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 75% 30%,#70343b80,transparent 60%),#150d18;border-bottom:1px solid #b88b5040}
+.santinhas-layout{position:relative;z-index:1;display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:64px;padding-block:58px 68px}
+.santinhas-label{display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:2px;font-weight:750;color:#efd3a2}
+.santinhas-copy :is(h1,h2){font-size:clamp(48px,5.8vw,86px);line-height:1.06;letter-spacing:-3.5px;margin:24px 0}
+.santinhas-copy :is(h1,h2) em{font-family:Georgia,serif;font-weight:400;color:#f5d6a2}
+.santinhas-intro{color:#ddc9d2;font-size:18px;max-width:410px;line-height:1.7}
+.santinhas-event-title{font-size:16px;font-weight:750;letter-spacing:.4px;margin:24px 0 14px;color:#fff4e0}
+.santinhas-details{display:grid;gap:10px;font-size:14px;color:#d8c4cb;margin-bottom:26px}
+.santinhas-details span{display:flex;align-items:center;gap:9px}.santinhas-details svg{flex-shrink:0;color:#edca92}
+.santinhas-hero .event-countdown-label{color:#d8c4cb}.santinhas-hero .event-countdown-unit{border-color:#e7c48e55;background:#2a1823;backdrop-filter:none;box-shadow:inset 0 1px #fff1c71a}.santinhas-hero .event-countdown-unit strong{color:#f5d6a2}.santinhas-hero .event-countdown-unit>span{color:#ddc9d2}
+.santinhas-cta{margin-top:26px;background:#f3d29a;color:#25151a;border:1px solid #fff1c7;box-shadow:0 7px 25px #0003}.santinhas-cta:is(:hover,:focus-visible){background:#fff1c7;color:#25151a}
+.santinhas-poster-stage{position:relative;isolation:isolate;min-width:0;padding:35px 30px 28px;background:radial-gradient(ellipse at 50% 0,#e2b86720,transparent 75%),#120b13;border:1px solid #ba8b514d;border-radius:100px 100px 16px 16px;box-shadow:0 28px 65px #0005,inset 0 0 0 6px #e7c48e08}
+.santinhas-poster-stage::before,.santinhas-poster-stage::after{content:"";position:absolute;z-index:-1;top:14px;bottom:15px;width:28px;background:repeating-linear-gradient(90deg,#3c1222,#7c2b42 8px,#391120 15px);border:1px solid #d5a76933;pointer-events:none}.santinhas-poster-stage::before{left:8px;border-radius:80px 0 0 5px}.santinhas-poster-stage::after{right:8px;border-radius:0 80px 5px 0}
+.santinhas-stage-caption{display:block;text-align:center;font-size:9px;letter-spacing:2.3px;color:#e3c391;margin-bottom:19px}
+.santinhas-poster-stage img{display:block;width:100%;height:auto;max-height:510px;object-fit:contain;filter:drop-shadow(0 10px 20px #0006)}
+.santinhas-no-poster{display:grid;place-content:center;text-align:center;min-height:340px;color:#f5d6a2}.santinhas-no-poster svg{margin:auto}
+.santinhas-footlights{display:block;height:6px;margin-top:20px;background:radial-gradient(circle,#ffe5ab 2px,transparent 3px) center/26px 6px repeat-x;opacity:.8}
+.santinhas-stage-lights{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}.santinhas-stage-lights span{position:absolute;top:-10%;left:45%;width:250px;height:110%;background:linear-gradient(#ffd69b20,transparent 85%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%);transform:rotate(22deg);transform-origin:50% 0;opacity:.5}.santinhas-stage-lights span+span{left:76%;transform:rotate(-22deg)}
+[data-special-theme="santinhas"][data-theme-motion="soft"] .santinhas-stage-lights span,[data-special-theme="santinhas"][data-theme-motion="full"] .santinhas-stage-lights span{animation:santinhas-light-breathe 10s ease-in-out infinite alternate}[data-special-theme="santinhas"] .santinhas-stage-lights span+span{animation-delay:-5s}[data-special-theme="santinhas"][data-theme-motion="full"] .santinhas-stage-lights span{animation-duration:6s}
+.santinhas-atmosphere{position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 90% 10%,#8b334820,transparent 65%)}
+html[data-special-theme="santinhas"] .event-card{background:linear-gradient(145deg,#291822,#1b101b);border-color:var(--border)}
+@keyframes santinhas-light-breathe{from{opacity:.3}to{opacity:.75}}
+@media(max-width:900px){.santinhas-layout{gap:30px}.santinhas-copy :is(h1,h2){font-size:58px;letter-spacing:-2px}.santinhas-poster-stage{padding-inline:24px}}
+@media(max-width:650px){.santinhas-layout{grid-template-columns:minmax(0,1fr);gap:30px;padding-block:30px 38px}.santinhas-copy :is(h1,h2){font-size:clamp(40px,10.5vw,60px);letter-spacing:-1.8px;margin:18px 0}.santinhas-intro{font-size:15px;line-height:1.5}.santinhas-event-title{margin-top:18px;font-size:14px}.santinhas-label{font-size:9px;letter-spacing:1.4px}.santinhas-details{font-size:13px;margin-bottom:22px}.santinhas-poster-stage{width:min(390px,100%);box-sizing:border-box;justify-self:center;border-radius:75px 75px 14px 14px;padding-top:30px}.santinhas-poster-stage img{height:auto;max-height:490px;object-fit:contain}.santinhas-cta{font-size:14px;min-height:48px;margin-top:22px}.santinhas-stage-caption{font-size:8px;letter-spacing:1.7px}.santinhas-hero .event-countdown-units{max-width:100%}}
+@media(prefers-reduced-motion:reduce){.santinhas-stage-lights span{animation:none!important}}

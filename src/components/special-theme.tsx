@@ -1,7 +1,8 @@
 "use client";
+import "./santinhas-theme.css";
 import {useEffect,useState,type CSSProperties} from 'react';
 import Link from 'next/link';
-import {Flower2,Snowflake,MoonStar,TreePine,PartyPopper,ArrowUpRight,CalendarDays,MapPin} from 'lucide-react';
+import {Theater,Flower2,Snowflake,MoonStar,TreePine,PartyPopper,ArrowUpRight,CalendarDays,MapPin} from 'lucide-react';
 import {request} from '@/lib/transport';
 import {useNow} from '@/lib/use-now';
 import {themeActive,type ThemeData} from '@/lib/special-theme';
@@ -43,11 +44,27 @@ export function GtaAtmosphere(){
 }
 
 export function ThemeAtmosphere({theme}:{theme:ThemeData['settings']['theme']}){
+  if(theme==='santinhas')return <div className="santinhas-atmosphere" aria-hidden="true"><span/><span/></div>;
   return theme==='gta'?<GtaAtmosphere/>:theme==='ice'?<IceAtmosphere/>:theme==='halloween'?<HalloweenAtmosphere/>:<SeasonalAtmosphere theme={theme}/>;
 }
 
 export function ThemeBanner({data,now,preview=false}:{data:ThemeData;now:Date;preview?:boolean}){
   const {settings,event}=data;
+  if(settings.theme==='santinhas'){
+    if(!event)return null;
+    return <section className="santinhas-hero" aria-label="Especial Santinhas do Pau Oco">
+      <div className="santinhas-stage-lights" aria-hidden="true"><span/><span/></div>
+      <div className="shell santinhas-layout"><div className="santinhas-copy">
+        <span className="santinhas-label"><Theater size={22}/> ESPECIAL TEATRO & COMÉDIA</span>
+        {preview?<h2>Um Natal de<br/><em>muitas risadas.</em></h2>:<h1>Um Natal de<br/><em>muitas risadas.</em></h1>}
+        <p className="santinhas-intro">As Santinhas do Pau Oco entram em cena em Ipatinga.</p>
+        <p className="santinhas-event-title">{event.title}</p>
+        <div className="santinhas-details"><span><CalendarDays size={17}/>{displayDate(event.starts_at,event.time_tbd)}</span><span><MapPin size={17}/>{event.venue_name}</span></div>
+        <ThemeCountdown event={event}/>
+        {preview?<span className="button santinhas-cta">Conheça o espetáculo <ArrowUpRight size={19}/></span>:<Link className="button santinhas-cta" href={'/evento/'+event.slug}>Conheça o espetáculo <ArrowUpRight size={19}/></Link>}
+      </div><div className="santinhas-poster-stage"><span className="santinhas-stage-caption">HOJE A AGENDA VIRA PALCO</span>{event.cover_url?<img src={event.cover_url} alt={'Cartaz de '+event.title} width={520} height={650} decoding="async"/>:<div className="santinhas-no-poster"><Theater size={72}/><p>{event.title}</p></div>}<span className="santinhas-footlights" aria-hidden="true"/></div></div>
+    </section>;
+  }
   if(settings.theme==='gta'){
     if(!event&&!preview)return null;
     if(!event)return <section className="gta-feature gta-identity-preview" aria-label="Prévia do tema GTA VI"><GtaThemeRibbon/><div className="shell gta-feature-copy"><GtaThemeIdentity/></div></section>;
