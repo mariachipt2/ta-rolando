@@ -1,3 +1,5 @@
+import {EventActions} from "@/components/event-actions";
+import {EventDescription} from "@/components/event-description";
 import {CoveredEvents} from '@/components/covered-events';
 import {EnvironmentBadge} from '@/components/environment-badge';
 import { ArtistAgenda, EventArtists } from '@/components/artist-agenda';
@@ -21,11 +23,7 @@ import {WeekendSummary} from '@/components/weekend-summary';
 import {FollowOrganizer} from '@/components/follow-organizer';
 import {SimilarEvents} from '@/components/similar-events';
 import {EventTimeline} from '@/components/event-timeline';
-import { Attendance } from "@/components/attendance";
-import { Share } from "@/components/share";
-import { CalendarDownload } from "@/components/calendar-download";
 import {EventNotice} from '@/components/event-notice';
-import {ReportEvent} from '@/components/report-event';
 import {childrenLabel} from '@/lib/age-options';
 import {InstagramLink} from '@/components/instagram-link';
 import {SubmitEvent} from '@/components/submit-event';
@@ -59,7 +57,7 @@ function Detail({ event: e,events }: { event: Event;events:Event[] }) {
         )}
       </div>
       <div className="detail-grid">
-        <article>
+        <article className="detail-info">
           <span className="eyebrow">
             {e.categories?.name} · {e.city}
           </span>
@@ -96,8 +94,11 @@ function Detail({ event: e,events }: { event: Event;events:Event[] }) {
           <FollowOrganizer event={e}/>
           <CompareButton id={e.id} title={e.title}/>
           <EventArtists event={e}/>
+        </article>
+        <EventActions event={e}/>
+        <section className="detail-story" aria-label="Sobre o evento e localização">
           <h2>Sobre esse rolê</h2>
-          <p className="description">{e.description}</p>
+          <EventDescription text={e.description}/>
           {e.additional_info && (
             <>
               <h2>Bom saber</h2>
@@ -141,19 +142,7 @@ function Detail({ event: e,events }: { event: Event;events:Event[] }) {
               />
             ))}
           </div>
-        </article>
-        <aside className="detail-aside">
-          <span className="eyebrow">SEU PRÓXIMO ENCONTRO</span>
-          <h2>Bora nesse?</h2>
-          <Attendance
-            id={e.id}
-            count={e.interest_count}
-            disabled={!upcoming(e) || e.status === "cancelled"}
-          />
-          <CalendarDownload id={e.id} />
-          <Share title={e.title} id={e.id} ticket={e.sold_out?"":e.ticket_url} />
-          <ReportEvent id={e.id}/>
-        </aside>
+        </section>
       </div>
       <SimilarEvents event={e} events={events}/>
     </div>
