@@ -1,4 +1,5 @@
 import type { Category, Event } from "./types";
+import { confirmedPriceRange } from "./pricing";
 import { agendaSelection } from "./daily-agenda";
 import { inPeriod } from "./dates";
 import { forChildren, isNightlifeCategory } from "./event-discovery";
@@ -18,39 +19,8 @@ const normalize = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 /** Only an unqualified entry price/range is usable as a spending ceiling. */
-export function confirmedPriceCeiling(
-  event: Pick<Event, "is_free" | "price">,
-): number | null {
-  if (event.is_free) return 0;
-  const price = normalize(event.price || "")
-    .trim()
-    .replace(/[–—]/g, "-");
-  const amount = "(?:\\d{1,3}(?:\\.\\d{3})+(?:,\\d{2})?|\\d+(?:[.,]\\d{2})?)";
-  const match = price.match(
-    new RegExp(
-      "^(?:de\\s+)?(?:r\\$\\s*)?(" +
-        amount +
-        ")(?:\\s*(?:a|ate|-)\\s*(?:r\\$\\s*)?(" +
-        amount +
-        "))?(?:\\s*(?:por pessoa|/pessoa))?$",
-    ),
-  );
-  if (!match) return null;
-  const values = match
-    .slice(1)
-    .filter(Boolean)
-    .map((value) =>
-      Number(
-        value.includes(",")
-          ? value.replaceAll(".", "").replace(",", ".")
-          : /\.\d{3}(?:\.|$)/.test(value)
-            ? value.replaceAll(".", "")
-            : value,
-      ),
-    );
-  return values.every((n) => Number.isFinite(n) && n > 0)
-    ? Math.max(...values)
-    : null;
+export function confirmedPriceCeiling(event: Pick<Event, "is_free" | "price">): number | null {
+  return confirmedPriceRange(event)?.max ?? null;
 }
 export function pickEvents(
   events: Event[],

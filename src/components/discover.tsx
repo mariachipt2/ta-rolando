@@ -28,6 +28,8 @@ import { CategoryIcon } from "./category-icon";
 import { PosterZoom } from "./poster-zoom";
 import { DailyAgendaPreview } from "./daily-agenda-preview";
 import {RolePicker} from './role-picker';
+import { PriceFilter } from './price-filter';
+import { matchesPrice, type PriceKind } from '@/lib/pricing';
 
 const nightlifePreference = "tr:hide-nightlife";
 
@@ -153,12 +155,13 @@ export function Discover({
   const [query, setQuery] = useState(""),
     [category, setCategory] = useState(""),
     [period, setPeriod] = useState("all"),
-    [price, setPrice] = useState("all"),
+    [price, setPrice] = useState<PriceKind>("all"),
     [place, setPlace] = useState(""),
     [date, setDate] = useState(""),
     [childrenOnly,setChildrenOnly]=useState(false),
     [filters, setFilters] = useState(false),
     [limits, setLimits] = useState<Record<string, number>>({});
+  const [minPrice, setMinPrice] = useState(''), [maxPrice, setMaxPrice] = useState('');
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [hideNightlife, setHideNightlife] = useState(false);
   useEffect(() => {
@@ -189,7 +192,7 @@ export function Discover({
     query ||
     category ||
     period !== "all" ||
-    price !== "all" ||
+    price !== "all" || minPrice || maxPrice ||
     place ||
     date
   );
@@ -206,7 +209,7 @@ export function Discover({
       (!childrenOnly || forChildren(e)) &&
       (!category || e.category_id === category) &&
       (period === "all" || inPeriod(e.starts_at, e.ends_at, period,new Date(now))) &&
-      (price === "all" || e.is_free === (price === "free")) &&
+      matchesPrice(e, price, minPrice, maxPrice) &&
       (!place ||
         `${e.venue_name} ${e.neighborhood}`
           .toLowerCase()
@@ -236,6 +239,7 @@ export function Discover({
     setCategory("");
     setPeriod("all");
     setPrice("all");
+    setMinPrice(''); setMaxPrice('');
     setPlace("");
     setDate("");
   };
@@ -380,14 +384,7 @@ export function Discover({
                   placeholder="Ex.: Centro"
                 />
               </label>
-              <label>
-                Entrada
-                <select value={price} onChange={(e) => setPrice(e.target.value)}>
-                  <option value="all">Todas</option>
-                  <option value="free">Gratuitos</option>
-                  <option value="paid">Pagos</option>
-                </select>
-              </label>
+              <PriceFilter kind={price} min={minPrice} max={maxPrice} onKindChange={setPrice} onMinChange={setMinPrice} onMaxChange={setMaxPrice}/>
             </div>
             <div className="discovery-categories" onKeyDown={e => {
               if (e.key === 'Escape' && categoriesOpen) {
@@ -439,7 +436,7 @@ export function Discover({
       <div id="explorar">
         {error&&<p className="shell notice" role="alert">Não conseguimos consultar os eventos agora. Recarregue a página em alguns instantes.</p>}
         {active&&<div className="shell agenda-filter-summary"><p role="status">{filtered.length} {filtered.length===1?'evento encontrado':'eventos encontrados'} com os filtros selecionados.</p><button className="clear" onClick={clear}><X size={15}/> Limpar filtros</button></div>}
-        <DailyAgendaPreview key={JSON.stringify([query,category,price,place,childrenOnly,hideNightlife])} initialView={query.trim()?'all':'day'} events={filtered} now={now} period={period} dateFilter={date} onViewChange={()=>{setPeriod('all');setDate('')}}/>
+        <DailyAgendaPreview key={JSON.stringify([query,category,price,minPrice,maxPrice,place,childrenOnly,hideNightlife])} initialView={query.trim()?'all':'day'} events={filtered} now={now} period={period} dateFilter={date} onViewChange={()=>{setPeriod('all');setDate('')}}/>
       </div>
       {!active&&<div className="shell discovery editorial-discovery">
         {future.some(e=>e.featured)&&section("Destaques da semana","VALE COLOCAR NA AGENDA",future.filter(e=>e.featured).slice(0,3))}

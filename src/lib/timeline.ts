@@ -1,6 +1,7 @@
 import {clockNow} from './site-clock';
 import type {Event} from './types';
 import {day,upcoming} from './dates';
+import {matchesPrice} from './pricing';
 export type TimelinePeriod='upcoming'|'past'|'all';
 export type TimelinePrice='all'|'free'|'paid';
 const normalize=(value:string)=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
@@ -12,8 +13,8 @@ export function timelineOptions(events:Event[],field:'organizer'|'neighborhood')
   }
   return [...values].sort(([,a],[,b])=>a.localeCompare(b,'pt-BR')).map(([value,label])=>({value,label}));
 }
-export function matchesTimelineFilters(event:Event,filters:{price:TimelinePrice;organizer:string;neighborhood:string}) {
-  return (filters.price==='all'||(filters.price==='free'?event.is_free===true:event.is_free===false))&&
+export function matchesTimelineFilters(event:Event,filters:{price:TimelinePrice;organizer:string;neighborhood:string;minPrice?:string;maxPrice?:string}) {
+  return matchesPrice(event,filters.price,filters.minPrice,filters.maxPrice)&&
     (!filters.organizer||normalize(event.organizer||'')===filters.organizer)&&
     (!filters.neighborhood||normalize(event.neighborhood||'')===filters.neighborhood);
 }

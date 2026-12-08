@@ -16,6 +16,7 @@ import { day, localInput, toISO, displayDate } from "@/lib/dates";
 import { InstagramLink } from "./instagram-link";
 import { SaveConfirmation } from "./save-confirmation";
 import {AGE_OPTIONS} from '@/lib/age-options';
+import {PriceEditor} from './price-editor';
 type Values = z.infer<typeof eventSchema>;
 export function EventForm({
   event: e,
@@ -288,7 +289,7 @@ export function EventForm({
         </label>
         <label className="check full"><input type="checkbox" {...register('sold_out')}/>Ingressos esgotados</label>
         <small className="full muted">Retira o evento da página inicial, agenda por dia, fim de semana e recomendações. A página do evento continua acessível com o aviso. Desmarque se os ingressos voltarem a ficar disponíveis.</small>
-        {field("price", "Preço ou faixa de preço")}
+        <PriceEditor value={v.price} isFree={v.is_free} onChange={price=>setValue('price',price,{shouldDirty:true,shouldValidate:true})} onDirty={()=>setExtraDirty(true)}/>
         {field("ticket_url", "Link HTTPS dos ingressos", false, "url")}
         <label>Classificação indicativa<select {...register('age_rating')}>{!AGE_OPTIONS.includes(v.age_rating)&&<option>{v.age_rating}</option>}{AGE_OPTIONS.map(a=><option key={a}>{a}</option>)}</select></label>
         <label>Adequado para crianças?<select value={v.family_friendly===null?'':String(v.family_friendly)} onChange={ev=>setValue('family_friendly',ev.target.value===''?null:ev.target.value==='true',{shouldDirty:true})}><option value="">Não informado / consultar organizador</option><option value="true">Sim, adequado para crianças</option><option value="false">Não recomendado para crianças</option></select></label>

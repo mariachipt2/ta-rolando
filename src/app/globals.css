@@ -2249,3 +2249,20 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
 /* Rainy-day discovery: explicit venue coverage, independent of weather data. */
 .covered-page{max-width:1240px}.covered-heading{display:flex;gap:20px;align-items:center;margin-top:28px}.covered-heading h1{margin:6px 0;font-size:clamp(2.25rem,6vw,4.5rem)}.covered-icon{display:grid;place-items:center;flex-shrink:0;width:74px;height:74px;border:1px solid #8aabdf55;border-radius:24px;color:#b9d8ff;background:#7798ca16}.covered-lead{font-size:1.2rem}.covered-page>.muted{max-width:780px;line-height:1.7}.covered-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:end;margin:30px 0 20px}.covered-filters>label{min-width:0;display:grid;gap:8px}.covered-filters>label.search{display:flex;align-items:center;margin:0;gap:12px}.covered-filters input,.covered-filters select{min-width:0;width:100%}.covered-results-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.discovery-quick-filters .rain-shortcut{display:inline-flex;align-items:center;gap:7px;min-height:42px;padding:9px 14px;border:1px solid #8aabdf55;border-radius:999px;color:#b9d8ff;background:#7798ca12;text-decoration:none}.rain-shortcut:hover{background:#7798ca2b}.rain-shortcut:focus-visible{outline:2px solid currentColor;outline-offset:3px}.covered-page .empty h2{font-size:1.15rem}.covered-page .empty .button{margin-top:14px}
 @media(max-width:640px){.covered-filters{grid-template-columns:1fr 1fr}.covered-filters>label.search{grid-column:1/-1}.covered-heading{gap:14px}.covered-icon{width:54px;height:54px;border-radius:18px}.covered-results-heading{align-items:flex-start}.covered-page .event-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Confirmed entry prices: shared by discovery, calendar and event editing. */
+/* A special hero replaces the introduction, never the search controls. */
+html[data-special-theme]:not([data-special-theme="gta"]) .hero.home-hero{display:grid;grid-template-columns:minmax(0,1fr);gap:0;padding-block:20px;background:none}
+html[data-special-theme]:not([data-special-theme="gta"]) .home-hero .hero-copy{grid-column:1/-1}
+html[data-special-theme]:not([data-special-theme="gta"]) .home-hero .hero-copy>:is(.live-label,h1,p),html[data-special-theme]:not([data-special-theme="gta"]) .home-hero .home-spotlight-panel{display:none}
+.price-filter,.price-editor{border:1px solid var(--border);border-radius:12px;padding:16px;margin:0;min-width:0;grid-column:1/-1}
+.price-filter legend,.price-editor legend{padding:0 6px;font-size:14px;font-weight:700}
+.price-filter-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.price-editor-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.price-filter-fields label,.price-editor-fields label{min-width:0;display:flex;flex-direction:column;gap:7px;font-size:14px}
+.price-filter-fields input,.price-filter-fields select,.price-editor-fields input{width:100%;min-width:0;font-size:16px}
+.price-filter>small,.price-editor>small{display:block;margin-top:10px;line-height:1.6;font-size:13px}
+.price-editor .notice{margin-bottom:0;overflow-wrap:anywhere;font-size:14px}
+.timeline-page .timeline-filters .price-filter{flex-basis:100%}
+.timeline-page .timeline-filters .price-filter-fields label{min-width:0;max-width:100%;flex-basis:auto}
+@media(max-width:520px){.price-filter,.price-editor{padding:12px}.price-filter-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.price-filter-fields>label:first-child{grid-column:1/-1}.price-editor-fields{grid-template-columns:minmax(0,1fr)}}
