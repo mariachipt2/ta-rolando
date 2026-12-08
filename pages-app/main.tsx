@@ -150,6 +150,7 @@ function Detail({ event: e,events }: { event: Event;events:Event[] }) {
 }
 function App() {
   useNow();
+  const [previewTheme, setPreviewTheme] = useState(true);
   const [path, setPath] = useState(route),
     [revision, setRevision] = useState(0),
     [data, setData] = useState<Awaited<ReturnType<typeof loadPublic>> | null>(
@@ -247,6 +248,7 @@ function App() {
       ? event.title + " | Tá Rolando"
       : path === "/admin"
         ? "Administração | Tá Rolando"
+        : path === '/previa' ? 'Tá Rolando — Prévia da nova inicial'
         : path === '/enviar-evento' ? 'Enviar programação | Tá Rolando'
         : path === '/comparar' ? 'Comparar rolês | Tá Rolando'
         : path === '/programacao' ? 'Minha programação | Tá Rolando'
@@ -274,8 +276,9 @@ function App() {
           <SiteNavigation path={path}/>
         </div>
       </header>
-      <main id="main">
-        <SpecialTheme path={path}/>
+      <main id="main" className={path==='/previa' ? 'home-preview-active' : undefined}>
+        {path==='/previa'&&<div className="shell discovery-preview-note"><strong>PRÉVIA DO NOVO TÁ ROLANDO</strong><span>A página inicial atual está preservada.</span><div className="discovery-preview-controls"><button type="button" aria-pressed={previewTheme} onClick={()=>setPreviewTheme(!previewTheme)}>{previewTheme?'Ver sem tema':'Ver com tema'}</button><a href="#/">Site atual ↗</a></div></div>}
+        {(path!=='/previa'||previewTheme)&&<SpecialTheme path={path==='/previa' ? '/' : path}/>}
         {error ? (
           <div className="shell page">
             <p role="alert">{error}</p>
@@ -349,7 +352,7 @@ function App() {
             </div>
           )
         ) : (
-          <><Discover {...data!} /><SubmitEvent categories={data?.categories||[]}/></>
+          <><Discover {...data!} preview={path==='/previa'}/><SubmitEvent categories={data?.categories||[]}/></>
         )}
       </main>
       <footer className="shell">

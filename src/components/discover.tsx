@@ -30,6 +30,9 @@ import { DailyAgendaPreview } from "./daily-agenda-preview";
 import {RolePicker} from './role-picker';
 import { PriceFilter } from './price-filter';
 import { matchesPrice, type PriceKind } from '@/lib/pricing';
+import {DiscoveryCategoryArt} from './discovery-category-art';
+import {DiscoveryEventRail} from './discovery-event-rail';
+import './discovery-preview.css';
 
 const nightlifePreference = "tr:hide-nightlife";
 
@@ -147,10 +150,12 @@ export function Discover({
   events,
   categories,
   error,
+  preview = false,
 }: {
   events: Event[];
   categories: Category[];
   error: boolean;
+  preview?: boolean;
 }) {
   const [query, setQuery] = useState(""),
     [category, setCategory] = useState(""),
@@ -291,7 +296,7 @@ export function Discover({
     </section>
   );
   return (
-    <>
+    <div className={preview ? 'discovery-modern' : undefined}>
       <section className="hero shell home-hero">
         <GtaThemeRibbon/>
         <div className="hero-copy">
@@ -321,7 +326,7 @@ export function Discover({
               />
             </label>
             <button
-              className={"button secondary " + (filters || hideNightlife ? "selected" : "")}
+              className={"button secondary " + (filters || hideNightlife || minPrice || maxPrice ? "selected" : "")}
               onClick={() => setFilters(!filters)}
               aria-expanded={filters}
               aria-controls={advancedFilterId}
@@ -432,18 +437,25 @@ export function Discover({
         </div>
         <HomeSpotlight events={spotlight} />
       </section>
-      <div className="shell role-picker-home"><RolePicker events={future} categories={categories} error={error}/></div>
+      {preview && <nav className="shell discovery-category-nav" aria-label="Escolha o tipo de rolê"><div className="discovery-category-heading"><span>QUAL É A SUA VIBE?</span><small>Escolha e explore</small></div><div className="discovery-category-strip"><button type="button" className={!category?'is-selected':''} aria-pressed={!category} onClick={()=>setCategory('')}><DiscoveryCategoryArt icon="Sparkles"/><span>Todos os rolês</span></button>{categories.filter(c=>!hideNightlife||!isNightlifeCategory(c)).map(c=><button type="button" key={c.id} className={category===c.id?'is-selected':''} aria-pressed={category===c.id} onClick={()=>setCategory(category===c.id?'':c.id)}><DiscoveryCategoryArt icon={c.icon}/><span>{c.name}</span></button>)}</div></nav>}
+      {preview && !active && trending.length>0 && <div className="shell"><DiscoveryEventRail events={trending.slice(0,10)} ranked title="Tá Bombando" subtitle="OS MAIS EXPLORADOS · ÚLTIMOS 7 DIAS" id="bombando"/></div>}
+      {(!preview||!active)&&<div className="shell role-picker-home"><RolePicker events={future} categories={categories} error={error}/></div>}
       <div id="explorar">
         {error&&<p className="shell notice" role="alert">Não conseguimos consultar os eventos agora. Recarregue a página em alguns instantes.</p>}
         {active&&<div className="shell agenda-filter-summary"><p role="status">{filtered.length} {filtered.length===1?'evento encontrado':'eventos encontrados'} com os filtros selecionados.</p><button className="clear" onClick={clear}><X size={15}/> Limpar filtros</button></div>}
         <DailyAgendaPreview key={JSON.stringify([query,category,price,minPrice,maxPrice,place,childrenOnly,hideNightlife])} initialView={query.trim()?'all':'day'} events={filtered} now={now} period={period} dateFilter={date} onViewChange={()=>{setPeriod('all');setDate('')}}/>
       </div>
       {!active&&<div className="shell discovery editorial-discovery">
-        {future.some(e=>e.featured)&&section("Destaques da semana","VALE COLOCAR NA AGENDA",future.filter(e=>e.featured).slice(0,3))}
-        {trending.length>0&&section("Tá Bombando!","VISUALIZAÇÕES E CLIQUES · ÚLTIMOS 7 DIAS",trending.slice(0,3),"bombando")}
-        {ranking.length>0&&section("Mais aguardados","OS ROLÊS QUE A GALERA QUER",ranking.slice(0,3),"top10",true)}
+        {preview ? <>
+          <DiscoveryEventRail events={future.filter(e=>e.featured).slice(0,8)} title="Vale colocar na agenda" subtitle="NOSSA SELEÇÃO DA SEMANA"/>
+          <DiscoveryEventRail events={ranking.slice(0,6)} title="A turma já marcou" subtitle="OS ROLÊS QUE A GALERA QUER"/>
+        </> : <>
+          {future.some(e=>e.featured)&&section("Destaques da semana","VALE COLOCAR NA AGENDA",future.filter(e=>e.featured).slice(0,3))}
+          {trending.length>0&&section("Tá Bombando!","VISUALIZAÇÕES E CLIQUES · ÚLTIMOS 7 DIAS",trending.slice(0,3),"bombando")}
+          {ranking.length>0&&section("Mais aguardados","OS ROLÊS QUE A GALERA QUER",ranking.slice(0,3),"top10",true)}
+        </>}
       </div>}
 
-    </>
+    </div>
   );
 }
