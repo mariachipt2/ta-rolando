@@ -1,13 +1,15 @@
 "use client";
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import Link from 'next/link';
 import {ArrowLeft,Umbrella,Search} from 'lucide-react';
 import type {Event} from '@/lib/types';
 import {useNow} from '@/lib/use-now';
 import {coveredEvents} from '@/lib/covered-events';
+import {parseCoveredPeriod} from '@/lib/rain-alert';
 import {EventCard} from './event-card';
-export function CoveredEvents({events,error=false}:{events:Event[];error?:boolean}) {
- const now=useNow(),[period,setPeriod]=useState('all'),[entry,setEntry]=useState('all'),[query,setQuery]=useState(''),[limit,setLimit]=useState(9);
+export function CoveredEvents({events,error=false,initialPeriod}:{events:Event[];error?:boolean;initialPeriod?:string|null}) {
+ const now=useNow(),[period,setPeriod]=useState(()=>parseCoveredPeriod(initialPeriod)),[entry,setEntry]=useState('all'),[query,setQuery]=useState(''),[limit,setLimit]=useState(9);
+ useEffect(()=>{setPeriod(parseCoveredPeriod(initialPeriod))},[initialPeriod]);
  const selected=coveredEvents(events,new Date(now),period,entry,query);
  const reset=()=>{setPeriod('all');setEntry('all');setQuery('');setLimit(9)};
  return <div className="shell page covered-page">
@@ -17,7 +19,7 @@ export function CoveredEvents({events,error=false}:{events:Event[];error?:boolea
   <p className="muted">Só entram eventos cadastrados como <strong>Coberto</strong>. Ambientes mistos, ao ar livre ou sem classificação ficam fora desta seleção. Confira os detalhes com a organização antes de sair.</p>
   <div className="covered-filters">
    <label className="search"><Search size={20}/><input aria-label="Buscar evento, local ou bairro coberto" placeholder="Evento, local ou bairro..." value={query} onChange={e=>{setQuery(e.target.value);setLimit(9)}}/></label>
-   <label>Quando<select value={period} onChange={e=>{setPeriod(e.target.value);setLimit(9)}}><option value="all">Qualquer dia</option><option value="today">Hoje</option><option value="tomorrow">Amanhã</option><option value="weekend">Fim de semana</option><option value="week">Próximos 7 dias</option></select></label>
+   <label>Quando<select value={period} onChange={e=>{setPeriod(parseCoveredPeriod(e.target.value));setLimit(9)}}><option value="all">Qualquer dia</option><option value="today">Hoje</option><option value="tomorrow">Amanhã</option><option value="weekend">Fim de semana</option><option value="week">Próximos 7 dias</option></select></label>
    <label>Entrada<select value={entry} onChange={e=>{setEntry(e.target.value);setLimit(9)}}><option value="all">Todas</option><option value="free">Gratuitos</option><option value="paid">Pagos</option></select></label>
   </div>
   {error?<p className="notice" role="alert">Não conseguimos carregar os eventos. Atualize a página para tentar novamente.</p>:<>

@@ -333,7 +333,7 @@ function App() {
         ) : path === '/especial' ? (
           <AgendaSpecialPage key={revision} events={data?.events||[]} error={data?.error} selection={Object.fromEntries(new URLSearchParams(location.hash.split('?')[1]||''))}/>
         ) : path === '/cobertos' ? (
-          <CoveredEvents events={data?.events||[]} error={data?.error}/>
+          <CoveredEvents events={data?.events||[]} error={data?.error} initialPeriod={new URLSearchParams(location.hash.split('?')[1]||'').get('periodo')}/>
         ) : path === '/fim-de-semana' ? (
           <WeekendSummary key={revision} events={data?.events||[]} error={data?.error} initialStart={new URLSearchParams(location.hash.split('?')[1]||'').get('inicio')}/>
         ) : path === '/linha-do-tempo' ? (
