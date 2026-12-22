@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { day } from './dates';
 import { shiftDay, weekendStart } from './weekend';
 
@@ -18,6 +19,33 @@ const CACHE_KEY = 'tr:rain-forecast:v1';
 const CACHE_TTL_MS = 30 * 60 * 1000;
 
 export type CoveredPeriod = 'all' | 'today' | 'tomorrow' | 'weekend' | 'week';
+export type RainAlertMode = 'auto' | 'always' | 'off';
+
+export const rainAlertSettingsSchema = z.object({
+  mode: z.enum(['auto', 'always', 'off']),
+  min_probability: z.coerce
+    .number()
+    .int('Informe um percentual inteiro.')
+    .min(10, 'A probabilidade mínima deve ser pelo menos 10%.')
+    .max(100, 'A probabilidade mínima não pode passar de 100%.'),
+  min_precipitation_mm: z.coerce
+    .number()
+    .min(0, 'O volume mínimo não pode ser negativo.')
+    .max(50, 'O volume mínimo deve ser no máximo 50 mm.'),
+  show_on_home: z.boolean(),
+  show_on_weekend: z.boolean(),
+  updated_at: z.string().optional(),
+});
+
+export type RainAlertSettings = z.infer<typeof rainAlertSettingsSchema>;
+
+export const initialRainAlertSettings: RainAlertSettings = {
+  mode: 'always',
+  min_probability: 50,
+  min_precipitation_mm: 2,
+  show_on_home: true,
+  show_on_weekend: true,
+};
 
 export function parseCoveredPeriod(value?: string | null): CoveredPeriod {
   if (
@@ -39,6 +67,7 @@ export interface DailyForecast {
 }
 
 export interface RainAlertSummary {
+  kind: 'rain' | 'sun';
   weekendStart: string;
   rainyDays: DailyForecast[];
   maxProbability: number;
@@ -55,12 +84,22 @@ const RAIN_WEATHER_CODES = new Set([
   95, 96, 99, // tempestade
 ]);
 
-export function isRainyForecast(entry: DailyForecast): boolean {
-  if (entry.rainProbability >= 50) return true;
-  if (entry.precipitationMm >= 2) return true;
+export function isRainyForecast(
+  entry: DailyForecast,
+  thresholds: Pick<
+    RainAlertSettings,
+    'min_probability' | 'min_precipitation_mm'
+  > = initialRainAlertSettings,
+): boolean {
+  const minProb = thresholds.min_probability;
+  const minMm = thresholds.min_precipitation_mm;
+  if (entry.rainProbability >= minProb) return true;
+  if (minMm > 0 && entry.precipitationMm >= minMm) return true;
+  const softProb = Math.max(20, minProb - 15);
+  const softMm = minMm > 0 ? Math.max(0.5, minMm * 0.5) : 1;
   if (
     RAIN_WEATHER_CODES.has(entry.weatherCode) &&
-    (entry.rainProbability >= 35 || entry.precipitationMm >= 1)
+    (entry.rainProbability >= softProb || entry.precipitationMm >= softMm)
   ) {
     return true;
   }
@@ -128,45 +167,76 @@ export function evaluateWeekendRainAlert(
   forecasts: DailyForecast[],
   now: Date,
   targetWeekendStart?: string,
+  settings: RainAlertSettings = { ...initialRainAlertSettings, mode: 'auto' },
+  placement: 'home' | 'weekend' = 'home',
 ): RainAlertSummary | null {
-  if (!forecasts.length) return null;
+  if (settings.mode === 'off') return null;
+  if (placement === 'home' && !settings.show_on_home) return null;
+  if (placement === 'weekend' && !settings.show_on_weekend) return null;
+
   const todayDate = day(now);
   const start = targetWeekendStart || weekendStart(now);
   const weekendDates = new Set([start, shiftDay(start, 1), shiftDay(start, 2)]);
 
-  const rainyDays = forecasts
-    .filter(
-      (entry) =>
-        weekendDates.has(entry.date) &&
-        entry.date >= todayDate &&
-        isRainyForecast(entry),
-    )
+  const weekendForecasts = forecasts
+    .filter((entry) => weekendDates.has(entry.date) && entry.date >= todayDate)
     .sort((a, b) => a.date.localeCompare(b.date));
 
-  if (!rainyDays.length) return null;
-
-  const maxProbability = Math.max(...rainyDays.map((d) => d.rainProbability));
-  const maxPrecipitationMm = Math.max(
-    ...rainyDays.map((d) => d.precipitationMm),
+  const rainyDays = weekendForecasts.filter((entry) =>
+    isRainyForecast(entry, settings),
   );
-  const headline = formatRainyDaysHeadline(
-    rainyDays.map((d) => d.date),
-    todayDate,
-  );
-  const detail =
-    maxProbability > 0
-      ? `Até ${maxProbability}% de chance em Ipatinga`
-      : 'Chuva prevista em Ipatinga';
 
-  return {
-    weekendStart: start,
-    rainyDays,
-    maxProbability,
-    maxPrecipitationMm,
-    headline,
-    detail,
-    targetHref: '/cobertos?periodo=weekend',
-  };
+  if (rainyDays.length > 0) {
+    const maxProbability = Math.max(...rainyDays.map((d) => d.rainProbability));
+    const maxPrecipitationMm = Math.max(
+      ...rainyDays.map((d) => d.precipitationMm),
+    );
+    const headline = formatRainyDaysHeadline(
+      rainyDays.map((d) => d.date),
+      todayDate,
+    );
+    const detail =
+      maxProbability > 0
+        ? `Até ${maxProbability}% de chance em Ipatinga`
+        : 'Chuva prevista em Ipatinga';
+
+    return {
+      kind: 'rain',
+      weekendStart: start,
+      rainyDays,
+      maxProbability,
+      maxPrecipitationMm,
+      headline,
+      detail,
+      targetHref: '/cobertos?periodo=weekend',
+    };
+  }
+
+  if (settings.mode === 'always') {
+    const maxProbability = weekendForecasts.length
+      ? Math.max(...weekendForecasts.map((d) => d.rainProbability))
+      : 0;
+    const maxPrecipitationMm = weekendForecasts.length
+      ? Math.max(...weekendForecasts.map((d) => d.precipitationMm))
+      : 0;
+    return {
+      kind: 'sun',
+      weekendStart: start,
+      rainyDays: [],
+      maxProbability,
+      maxPrecipitationMm,
+      headline: 'Tempo firme neste fim de semana',
+      detail:
+        weekendForecasts.length > 0
+          ? maxProbability > 0
+            ? `Chance de chuva até ${maxProbability}% em Ipatinga · plano B sempre à mão`
+            : 'Sol e tempo seco em Ipatinga · plano B sempre à mão'
+          : 'Previsão de Ipatinga · veja também os rolês em locais cobertos',
+      targetHref: '/cobertos?periodo=weekend',
+    };
+  }
+
+  return null;
 }
 
 let memoryCache: { expiresAt: number; data: DailyForecast[] } | null = null;

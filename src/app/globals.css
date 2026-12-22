@@ -2341,6 +2341,45 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
   background: #7798ca24;
   color: #eef6ff;
 }
+.rain-alert-banner.is-sunny {
+  border-color: #f3c96959;
+  background: linear-gradient(135deg, #271f0e9c, #3428118a);
+  color: #fff6df;
+}
+.rain-alert-banner.is-sunny .rain-alert-icon {
+  border-color: #f3c96955;
+  background: #f3c9691f;
+  color: #ffd97d;
+}
+.rain-alert-banner.is-sunny .rain-alert-copy strong {
+  color: #fff9ec;
+}
+.rain-alert-banner.is-sunny .rain-alert-copy > span {
+  color: #f7e1b0e0;
+}
+.rain-alert-banner.is-sunny .rain-alert-link {
+  border-color: #f3c96966;
+  background: #f3c96924;
+  color: #fff4d6;
+}
+.rain-alert-banner.is-sunny .rain-alert-link:hover {
+  background: #f3c96940;
+}
+.rain-alert-banner.is-sunny .rain-alert-dismiss {
+  color: #f7e1b099;
+}
+.rain-alert-banner.is-sunny .rain-alert-dismiss:hover {
+  background: #f3c96926;
+  color: #fff9ec;
+}
+.rain-alert-admin-previews {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+.rain-alert-admin-previews h3 {
+  margin: 0 0 4px;
+}
 @media (max-width: 600px) {
   .rain-alert-banner {
     flex-wrap: wrap;

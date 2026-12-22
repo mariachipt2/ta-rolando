@@ -12,6 +12,7 @@ import {
   MapPin,
   Users,
   Sparkles,
+  CloudRain,
   ChartNoAxesCombined,
   Download,
   Trash2,
@@ -127,6 +128,13 @@ const groups: {
         description:
           "Destaque datas e programações especiais na página inicial.",
         icon: CalendarDays,
+      },
+      {
+        key: "rain",
+        label: "Alerta de chuva",
+        description:
+          "Parametrize quando o aviso de clima e rolês cobertos aparece no site.",
+        icon: CloudRain,
       },
     ],
   },

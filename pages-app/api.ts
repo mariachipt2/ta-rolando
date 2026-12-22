@@ -1,5 +1,6 @@
 import { loadArtists, saveArtist } from '@/lib/artist-actions';
 import { loadAgendaSpecial, saveAgendaSpecial } from '@/lib/agenda-special-actions';
+import { loadRainAlert, saveRainAlert } from '@/lib/rain-alert-actions';
 import { loadStatistics } from '@/lib/admin-statistics';
 import {ignoreBrowserTraffic} from '@/lib/analytics-traffic';
 import {publicClock} from '@/lib/public-clock';
@@ -196,6 +197,7 @@ export async function transport(
     if(path.startsWith('/api/venues?'))return json(await publicVenue(db,new URL(path,'https://local').searchParams.get('local')||''));
     if(path==='/api/artists')return json(await loadArtists(db));
     if(path==='/api/agenda-special')return json(await loadAgendaSpecial(db));
+    if(path==='/api/rain-alert')return json(await loadRainAlert(db,true));
     if(path==='/api/special-theme')return json(await loadSpecialTheme(db));
     if (path === "/api/admin/login") {
       if (init.method === "DELETE") {
@@ -214,6 +216,7 @@ export async function transport(
     if(path==='/api/admin/openbot-search'){const {data:{session}}=await db.auth.getSession();if(!session)return json({error:'Sessão expirada.'},401);return fetch(__SUPABASE_URL__+'/functions/v1/openbot-search',{method:'POST',headers:{apikey:__SUPABASE_PUBLIC_KEY__,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(20000)})}
     if(path==='/api/admin/artists')return json(init.method==='POST'?await saveArtist(db,body):await loadArtists(db,true));
     if(path==='/api/admin/agenda-special')return json(init.method==='POST'?await saveAgendaSpecial(db,body):await loadAgendaSpecial(db));
+    if(path==='/api/admin/rain-alert')return json(init.method==='POST'?await saveRainAlert(db,body):await loadRainAlert(db,false));
     if(path==='/api/admin/statistics')return json(await loadStatistics(db));
     if(path==='/api/admin/special-theme')return json(init.method==='POST'?await saveSpecialTheme(db,body):await loadSpecialTheme(db,true));
     if(path==='/api/admin/notifications')return json(init.method==='POST'?await readPublicationNotice(db,body):await publicationInbox(db));

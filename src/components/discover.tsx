@@ -336,7 +336,7 @@ export function Discover({
             </button>
           </div>
           <AgendaSpecialBanner/>
-          <RainAlertBanner events={future}/>
+          <RainAlertBanner events={future} placement="home"/>
           <div className="period-list discovery-quick-filters" role="group" aria-label="Filtros rápidos">
             {[
               ["today", "Hoje"],

@@ -1,6 +1,7 @@
 "use client";
 import { AdminArtists } from "./admin-artists";
 import { AdminAgendaSpecial } from './admin-agenda-special';
+import { AdminRainAlert } from './admin-rain-alert';
 import { AdminStatistics } from './admin-statistics';
 import type { EventMetric } from '@/lib/admin-statistics';
 import {AdminNavigation,adminSection} from './admin-navigation';
@@ -174,6 +175,7 @@ export function AdminPanel({
       {historyEvent&&<EventHistory key={historyEvent.id} event={historyEvent} onClose={()=>setHistoryEvent(null)} onSaved={refresh}/>}
       {tab==='export'&&<AdminExport/>}
       {tab==='specials'&&<AdminAgendaSpecial onSaved={setReceipt} onDirtyChange={setDirty}/>}
+      {tab==='rain'&&<AdminRainAlert onSaved={setReceipt} onDirtyChange={setDirty}/>}
       {tab==='theme'&&<AdminSpecialTheme events={allEvents} onSaved={setReceipt} onDirtyChange={setDirty}/>}
       {tab==='artists'&&<AdminArtists onSaved={setReceipt} onDirtyChange={setDirty}/>}
       {tab==='organizers'&&<AdminOrganizers events={allEvents} onSaved={setReceipt} onDirtyChange={setDirty}/>}
