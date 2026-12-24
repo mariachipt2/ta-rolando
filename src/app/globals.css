@@ -2460,6 +2460,104 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
 .discovery-quick-filters button {
   transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 140ms ease;
 }
+
+/* Admin Instagram Studio */
+.admin-instagram-studio {
+  display: grid;
+  gap: 18px;
+}
+.instagram-studio-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.instagram-studio-top p {
+  margin-bottom: 0;
+}
+.instagram-studio-days {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.instagram-studio-days > span {
+  font-size: 13px;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.instagram-studio-picker {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.02);
+}
+.instagram-studio-picker summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+.instagram-studio-event-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+  max-height: 240px;
+  overflow: auto;
+  padding-right: 4px;
+}
+.instagram-studio-actions {
+  margin-top: 4px;
+}
+.instagram-studio-actions .is-spinning {
+  animation: role-picker-dice-spin 700ms linear infinite;
+}
+.instagram-studio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+  margin-top: 8px;
+}
+.instagram-studio-card {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.03);
+}
+.instagram-studio-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+}
+.instagram-studio-card-head span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.instagram-studio-card img {
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  display: block;
+  background: #0b0b12;
+}
+.instagram-studio-card img.is-story {
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+}
+.instagram-studio-card img.is-feed {
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.instagram-studio-card .button {
+  justify-content: center;
+}
 @media (prefers-reduced-motion: reduce) {
   .role-picker-spin .is-spinning {
     animation: none;

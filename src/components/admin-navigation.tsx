@@ -13,6 +13,7 @@ import {
   Users,
   Sparkles,
   CloudRain,
+  Images,
   ChartNoAxesCombined,
   Download,
   Trash2,
@@ -135,6 +136,13 @@ const groups: {
         description:
           "Parametrize quando o aviso de clima e rolês cobertos aparece no site.",
         icon: CloudRain,
+      },
+      {
+        key: "instagram",
+        label: "Artes para Instagram",
+        description:
+          "Gere cards 1080×1920 (Stories) e Feed do fim de semana no tema ativo.",
+        icon: Images,
       },
     ],
   },
