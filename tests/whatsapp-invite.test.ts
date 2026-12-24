@@ -40,14 +40,15 @@ test('formatInvitePrice cobre gratuito, pago, esgotado e valor a confirmar', () 
   assert.equal(formatInvitePrice({ is_free: false, price: 'R$ 30', sold_out: true }), 'Ingressos esgotados');
 });
 
-test('buildWhatsappInvite formata convite pronto com local, horário, valor e link', () => {
+test('buildWhatsappInvite formata convite pronto com local, horário, valor e link sem emojis quebráveis', () => {
   const url = 'https://tarolandoipatinga.com.br/evento/samba-no-parque';
   const text = buildWhatsappInvite(sampleEvent, url);
   assert.match(text, /Bora nesse rolê\?/);
   assert.match(text, /\*Samba no Parque Ipanema\*/);
-  assert.match(text, /23\/11\/2030 · 19:00/);
-  assert.match(text, /Parque Ipanema \(Novo Centro, Ipatinga\)/);
-  assert.match(text, /Entrada gratuita/);
+  assert.match(text, /Quando: 23\/11\/2030 · 19:00/);
+  assert.match(text, /Onde: Parque Ipanema \(Novo Centro, Ipatinga\)/);
+  assert.match(text, /Entrada: Entrada gratuita/);
   assert.match(text, /Mais detalhes: https:\/\/tarolandoipatinga\.com\.br\/evento\/samba-no-parque/);
+  assert.ok(!/[\uD800-\uDFFF]/.test(text));
   assert.ok(buildWhatsappShareUrl(text).startsWith('https://wa.me/?text='));
 });

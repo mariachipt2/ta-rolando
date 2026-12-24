@@ -41,12 +41,12 @@ export function buildWhatsappInvite(event: InviteEvent, url: string): string {
   const price = formatInvitePrice(event);
 
   return [
-    'Bora nesse rolê? 🎉',
+    'Bora nesse rolê?',
     '',
     `*${event.title}*`,
-    `📅 ${when}`,
-    `📍 ${where}`,
-    `🎟️ ${price}`,
+    `Quando: ${when}`,
+    `Onde: ${where}`,
+    `Entrada: ${price}`,
     '',
     `Mais detalhes: ${url}`,
   ].join('\n');
