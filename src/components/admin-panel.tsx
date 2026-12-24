@@ -60,6 +60,8 @@ export function AdminPanel({
   const events=allEvents.filter(e=>!e.deleted_at);
   const [historyEvent,setHistoryEvent]=useState<Event|null>(null);
   const [showEnded,setShowEnded]=useState(false);
+  const [statusFilter,setStatusFilter]=useState<'all'|'published'|'draft'|'scheduled'|'sold_out'>('all');
+  const [categoryFilter,setCategoryFilter]=useState('');
   const [openBotOnly,setOpenBotOnly]=useState(false);
   const [previewEvent,setPreviewEvent]=useState<Event|null>(null);
   const router = useRouter();
@@ -90,12 +92,15 @@ export function AdminPanel({
     setReviewId(undefined);
     router.refresh();
   };
-  const pendingEvents=pendingEventItems(events,now),pendingSuggestions=submissions.filter(s=>s.status==='pending').length;
+  const pendingEvents=pendingEventItems(events,now),pendingSuggestions=submissions.filter(s=>s.status==='pending').length,pendingReports=reports.filter(r=>r.status==='pending').length;
   const openPending=(event?:Event)=>{if(dirty&&!confirm('Há alterações não salvas. Sair sem salvar?'))return;setReviewId(undefined);setEdit(event||null);setTab(event?'events':'pending')};
+  const jumpTab=(next:string)=>{if(next===tab)return;if(dirty&&!confirm('Há alterações não salvas. Sair sem salvar?'))return;setEdit(null);setReviewId(undefined);setShowEnded(false);setTab(next)};
   const endedEvents=events.filter(event=>event.status!=='draft'&&!upcoming(event,now));
   const listedEvents=events.filter(event=>{
     const inView=tab==='drafts'?event.status==='draft':showEnded?event.status!=='draft'&&!upcoming(event,now):event.status==='draft'||upcoming(event,now);
-    return inView&&(!openBotOnly||tab!=='drafts'||event.slug.startsWith('openbot-'))&&event.title.toLocaleLowerCase('pt-BR').includes(filter.toLocaleLowerCase('pt-BR'));
+    const matchesStatus=tab!=='events'||statusFilter==='all'||(statusFilter==='sold_out'?!!event.sold_out:event.status===statusFilter);
+    const matchesCategory=tab!=='events'||!categoryFilter||event.category_id===categoryFilter;
+    return inView&&matchesStatus&&matchesCategory&&(!openBotOnly||tab!=='drafts'||event.slug.startsWith('openbot-'))&&event.title.toLocaleLowerCase('pt-BR').includes(filter.toLocaleLowerCase('pt-BR'));
   });
   const total = events.reduce((n, e) => n + e.interest_count, 0);
   async function remove(e: Event) {
@@ -142,7 +147,33 @@ export function AdminPanel({
         </button></div>
       </div>
       <SaveConfirmation at={receipt} />
-      {(pendingEvents.length>0||pendingSuggestions>0)&&<div className="pending-summary"><p><strong>Para revisar:</strong> {pendingEvents.length} {pendingEvents.length===1?'evento com dados pendentes':'eventos com dados pendentes'} · {pendingSuggestions} {pendingSuggestions===1?'sugestão aguardando análise':'sugestões aguardando análise'}.</p><button className="button secondary" onClick={()=>openPending()}>Ver pendências</button></div>}
+      <div className="admin-quick-alerts" role="region" aria-label="Ações rápidas do painel">
+        <button type="button" className={"admin-quick-card" + (pendingEvents.length > 0 ? " is-alert" : "")} onClick={() => openPending()}>
+          <span>Pendências</span>
+          <strong>{pendingEvents.length}</strong>
+          <small>{pendingEvents.length ? "Revisar agora" : "Tudo em dia"}</small>
+        </button>
+        <button type="button" className={"admin-quick-card" + (pendingSuggestions > 0 ? " is-alert" : "")} onClick={() => jumpTab("submissions")}>
+          <span>Sugestões</span>
+          <strong>{pendingSuggestions}</strong>
+          <small>{pendingSuggestions ? "Aguardando análise" : "Nenhuma pendente"}</small>
+        </button>
+        <button type="button" className={"admin-quick-card" + (pendingReports > 0 ? " is-alert" : "")} onClick={() => jumpTab("reports")}>
+          <span>Problemas</span>
+          <strong>{pendingReports}</strong>
+          <small>{pendingReports ? "Reportados" : "Nenhum aberto"}</small>
+        </button>
+        <button type="button" className="admin-quick-card is-accent" onClick={() => jumpTab("discovery")}>
+          <span>Radar de eventos</span>
+          <strong>5 sites</strong>
+          <small>Socialyte · Sympla · Eventbrite+</small>
+        </button>
+        <button type="button" className="admin-quick-card is-accent" onClick={() => jumpTab("instagram")}>
+          <span>Instagram</span>
+          <strong>Artes</strong>
+          <small>Gerar Stories e Feed</small>
+        </button>
+      </div>
       <div className="stats-grid admin-overview">
         {[
           ["Eventos cadastrados", events.length],
@@ -197,6 +228,7 @@ export function AdminPanel({
               value={filter}
               onChange={(e) => setFilter(e.target.value)}
             />
+            {tab==='events'&&<select aria-label="Filtrar por categoria" className="admin-category-select" value={categoryFilter} onChange={e=>setCategoryFilter(e.target.value)}><option value="">Todas as categorias</option>{categories.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select>}
             <button
               className="button lime-button"
               disabled={!!edit}
@@ -208,7 +240,8 @@ export function AdminPanel({
               <Plus size={17} /> Novo evento
             </button>
           </div>
-          {!edit&&tab==='events'&&<div className="admin-event-view"><p>{showEnded?'Eventos encerrados':'Próximos eventos e rascunhos'}</p><button type="button" className="button secondary" aria-pressed={showEnded} onClick={()=>setShowEnded(value=>!value)}><Eye size={16}/>{showEnded?'Voltar aos próximos eventos':`Visualizar encerrados (${endedEvents.length})`}</button></div>}
+          {!edit&&tab==='events'&&<div className="period-list admin-status-pills" role="group" aria-label="Filtrar por status">{([['all','Todos'],['published','Publicados'],['draft','Rascunhos'],['scheduled','Agendados'],['sold_out','Esgotados']] as const).map(([key,label])=><button key={key} type="button" aria-pressed={statusFilter===key} className={statusFilter===key?'active':''} onClick={()=>setStatusFilter(key)}>{label}</button>)}</div>}
+          {!edit&&tab==='events'&&<div className="admin-event-view"><p>{showEnded?'Eventos encerrados':'Próximos eventos e rascunhos'} ({listedEvents.length})</p><button type="button" className="button secondary" aria-pressed={showEnded} onClick={()=>setShowEnded(value=>!value)}><Eye size={16}/>{showEnded?'Voltar aos próximos eventos':`Visualizar encerrados (${endedEvents.length})`}</button></div>}
           {edit ? (
             <EventForm
               key={edit.id || "new"}

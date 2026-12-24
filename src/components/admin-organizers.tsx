@@ -59,6 +59,44 @@ export function AdminOrganizers({ events, onSaved, onDirtyChange }: {
     setError('');
   }
 
+  async function removeProfile(profile: OrganizerProfile) {
+    if (busy) return;
+    if (!confirm(`Excluir o cadastro do organizador “${profile.name}”? Os eventos já cadastrados não serão apagados.`)) {
+      return;
+    }
+    setBusy(true);
+    setError('');
+    try {
+      const response = await request('/api/admin/organizers', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: profile.id }),
+      });
+      const body = await response.json();
+      if (!response.ok || !body.ok) throw Error();
+      setProfiles(current => current.filter(item => item.id !== profile.id));
+      if (edit?.id === profile.id) {
+        setEdit(null);
+        setDirty(false);
+      }
+      if (body.saved_at) onSaved(body.saved_at);
+    } catch {
+      setError('Não foi possível excluir o organizador no Supabase. Tente novamente.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const eventCountFor = (name: string, instagramUrl: string) => {
+    const identity = eventOrganizer({ organizer: name, instagram_url: instagramUrl });
+    if (!identity) return 0;
+    return events.filter(event => {
+      if (event.deleted_at) return false;
+      const evOrg = eventOrganizer(event);
+      return !!evOrg && sameOrganizer(identity, evOrg);
+    }).length;
+  };
+
   return <section className="venues-panel">
     <h2>Organizadores</h2>
     <p>Cadastre os dados que serão sugeridos ao criar um evento.</p>
@@ -105,14 +143,21 @@ export function AdminOrganizers({ events, onSaved, onDirtyChange }: {
         <button className="button lime-button" type="button" onClick={() => open()}>Novo organizador</button>
       </div>
       <div className="venue-results">
-        {profiles.filter(profile => matches(profile.name)).map(profile => <article className="venue-card" key={profile.id}>
+        {profiles.filter(profile => matches(profile.name)).map(profile => {
+          const count = eventCountFor(profile.name, profile.instagram_url);
+          return <article className="venue-card" key={profile.id}>
           <h3>{profile.name}</h3>
           <p>{[profile.venue_name, profile.neighborhood, profile.city].filter(Boolean).join(' · ')}</p>
+          <p className="muted">{count} {count === 1 ? 'evento vinculado' : 'eventos vinculados'}</p>
           {profile.environment&&<p>Ambiente: {environmentLabels[profile.environment]}</p>}
           {profile.instagram_url && <a href={profile.instagram_url} target="_blank" rel="noreferrer">Instagram ↗</a>}
           {profile.updated_at && <p className="muted">Salvo em {savedTime(profile.updated_at)} · Brasília</p>}
-          <button type="button" className="button secondary" onClick={() => open(profile)}>Editar organizador</button>
-        </article>)}
+          <div className="share-buttons">
+            <button type="button" className="button secondary" disabled={busy} onClick={() => open(profile)}>Editar organizador</button>
+            <button type="button" className="button secondary" disabled={busy} onClick={() => void removeProfile(profile)}>Excluir</button>
+          </div>
+        </article>;
+        })}
         {presets.filter(({organizer}) => matches(organizer.name)).map(({ organizer, locations }) => <article className="venue-card" key={organizer.key}>
           <h3>{organizer.name}</h3>
           <p>Dados de um evento já cadastrado</p>

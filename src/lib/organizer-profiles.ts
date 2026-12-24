@@ -29,3 +29,15 @@ export async function saveOrganizerProfile(db: SupabaseClient, body: unknown) {
   if (error) throw error;
   return { profile: data, saved_at: data.updated_at };
 }
+
+export async function deleteOrganizerProfile(db: SupabaseClient, body: unknown) {
+  const { id } = z.object({ id: z.string().uuid() }).parse(body);
+  const { data, error } = await db
+    .from('organizer_profiles')
+    .delete()
+    .eq('id', id)
+    .select('id')
+    .single<{ id: string }>();
+  if (error || !data) throw error || Error('Organizador não encontrado.');
+  return { ok: true, id: data.id, saved_at: new Date().toISOString() };
+}
