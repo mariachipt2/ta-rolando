@@ -6,13 +6,17 @@ import type { Event } from "@/lib/types";
 import { displayDate,upcoming } from "@/lib/dates";
 import {CompareButton} from './compare-selection';
 import {EnvironmentBadge} from './environment-badge';
+import {LiveStatusBadge} from './live-status-badge';
+import {getEventLiveStatus} from '@/lib/event-live-status';
 import {EventNotice} from "./event-notice";
 import {InstagramLink} from './instagram-link';
 export function EventCard({ event: e, rank }: { event: Event; rank?: number }) {
-  const now=new Date(useNow());
+  const nowMs=useNow();
+  const now=new Date(nowMs);
+  const liveStatus=getEventLiveStatus(e,nowMs);
   const cover=e.cover_url||e.gallery?.[0];
   return (
-    <article className="event-card">
+    <article className={"event-card"+(liveStatus?.kind==='live'?' is-live-now':'')}>
       <Link href={"/evento/" + e.slug} className="cover">
         {cover ? (
           <img
@@ -28,6 +32,7 @@ export function EventCard({ event: e, rank }: { event: Event; rank?: number }) {
             <CalendarDays size={54} />
           </div>
         )}
+        {liveStatus && <LiveStatusBadge status={liveStatus} />}
         <span className={"price-tag " + (e.is_free ? "free" : "")}>
           {e.status === "cancelled"
             ? "Cancelado"

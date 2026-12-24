@@ -2558,6 +2558,93 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
 .instagram-studio-card .button {
   justify-content: center;
 }
+
+/* Live now & starting soon indicator badges */
+.live-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  width: fit-content;
+  backdrop-filter: blur(8px);
+}
+.event-card .cover .live-status-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+}
+.live-status-badge.is-compact {
+  padding: 4px 9px;
+  font-size: 11px;
+  margin-bottom: 4px;
+}
+.live-status-badge.is-live {
+  background: rgba(15, 36, 22, 0.88);
+  border: 1px solid rgba(179, 255, 74, 0.6);
+  color: #d9ff9e;
+  box-shadow: 0 6px 18px -6px rgba(179, 255, 74, 0.45);
+}
+.live-status-badge.is-soon {
+  background: rgba(42, 28, 10, 0.88);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  color: #fde68a;
+  box-shadow: 0 6px 18px -6px rgba(251, 191, 36, 0.35);
+}
+.live-status-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  background: currentColor;
+}
+.live-status-badge.is-live .live-status-dot {
+  background: #b3ff4a;
+}
+.live-status-badge.is-soon .live-status-dot {
+  background: #fbbf24;
+}
+.live-status-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  opacity: 0;
+  animation: live-status-pulse 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes live-status-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+.event-card.is-live-now {
+  border-color: rgba(179, 255, 74, 0.42);
+}
+.live-now-home {
+  margin-bottom: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-status-dot::after {
+    animation: none;
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .role-picker-spin .is-spinning {
     animation: none;

@@ -33,6 +33,7 @@ import { PriceFilter } from './price-filter';
 import { matchesPrice, type PriceKind } from '@/lib/pricing';
 import {DiscoveryCategoryArt} from './discovery-category-art';
 import {DiscoveryEventRail} from './discovery-event-rail';
+import {liveAndSoonEvents} from '@/lib/event-live-status';
 import './discovery-preview.css';
 
 const nightlifePreference = "tr:hide-nightlife";
@@ -233,6 +234,7 @@ export function Discover({
     ).slice(0, 4);
   }, [future]);
   const trending = trendingEvents(future,new Date(now));
+  const happeningNow = useMemo(() => liveAndSoonEvents(future, now), [future, now]);
   const ranking = [...future]
     .sort(
       (a, b) =>
@@ -455,6 +457,32 @@ export function Discover({
         <HomeSpotlight events={spotlight} />
       </section>
       {preview && <nav className="shell discovery-category-nav" aria-label="Escolha o tipo de rolê"><div className="discovery-category-heading"><span>QUAL É A SUA VIBE?</span><small>Escolha e explore</small></div><div className="discovery-category-strip"><button type="button" className={!category?'is-selected':''} aria-pressed={!category} onClick={()=>setCategory('')}><DiscoveryCategoryArt icon="Sparkles"/><span>Todos os rolês</span></button>{categories.filter(c=>!hideNightlife||!isNightlifeCategory(c)).map(c=><button type="button" key={c.id} className={category===c.id?'is-selected':''} aria-pressed={category===c.id} onClick={()=>setCategory(category===c.id?'':c.id)}><DiscoveryCategoryArt icon={c.icon}/><span>{c.name}</span></button>)}</div></nav>}
+      {!active && happeningNow.length > 0 && (
+        <LazyMotion features={domAnimation} strict>
+          <m.div
+            className="shell live-now-home"
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={reduceMotion ? { duration: 0 } : { duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {preview ? (
+              <DiscoveryEventRail
+                events={happeningNow.slice(0, 8)}
+                title="Rolando agora & em breve"
+                subtitle="ACONTECENDO AGORA OU NAS PRÓXIMAS 2H"
+                id="agora"
+              />
+            ) : (
+              section(
+                "Rolando agora & em breve",
+                "ACONTECENDO AGORA OU NAS PRÓXIMAS 2H",
+                happeningNow,
+                "agora",
+              )
+            )}
+          </m.div>
+        </LazyMotion>
+      )}
       {preview && !active && trending.length>0 && <div className="shell"><DiscoveryEventRail events={trending.slice(0,10)} ranked title="Tá Bombando" subtitle="OS MAIS EXPLORADOS · ÚLTIMOS 7 DIAS" id="bombando"/></div>}
       {(!preview||!active)&&<div className="shell role-picker-home"><RolePicker events={future} categories={categories} error={error}/></div>}
       <div id="explorar">

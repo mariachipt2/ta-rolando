@@ -11,6 +11,9 @@ import { useReducedMotion } from "motion/react";
 import type { Event } from "@/lib/types";
 import { displayDate } from "@/lib/dates";
 import { confirmedPriceRange, formatMoney } from "@/lib/pricing";
+import { useNow } from "@/lib/use-now";
+import { getEventLiveStatus } from "@/lib/event-live-status";
+import { LiveStatusBadge } from "./live-status-badge";
 
 export function EditorialEventCard({
   event: e,
@@ -21,8 +24,9 @@ export function EditorialEventCard({
 }) {
   const poster = e.cover_url || e.gallery?.[0];
   const price = confirmedPriceRange(e);
+  const liveStatus = getEventLiveStatus(e, useNow());
   return (
-    <article className={"editorial-event-card" + (rank ? " ranked-event" : "")}>
+    <article className={"editorial-event-card" + (rank ? " ranked-event" : "") + (liveStatus?.kind === "live" ? " is-live-now" : "")}>
       <Link href={"/evento/" + e.slug} className="editorial-event-link">
         <div className="editorial-poster-wrap">
           {rank && (
@@ -58,6 +62,7 @@ export function EditorialEventCard({
           </div>
         </div>
         <div className="editorial-event-info">
+          {liveStatus && <LiveStatusBadge status={liveStatus} compact />}
           <span className="editorial-event-category">
             {e.categories?.name || "Evento"}
           </span>
