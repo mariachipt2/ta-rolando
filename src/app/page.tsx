@@ -4,5 +4,5 @@ import {SubmitEvent} from '@/components/submit-event';
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const data = await publicData();
-  return <><Discover {...data} /><SubmitEvent categories={data.categories}/></>;
+  return <div className="home-preview-active"><Discover {...data} preview /><SubmitEvent categories={data.categories}/></div>;
 }

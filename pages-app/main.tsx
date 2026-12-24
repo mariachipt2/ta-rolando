@@ -160,12 +160,7 @@ function Detail({ event: e,events }: { event: Event;events:Event[] }) {
 }
 function App() {
   useNow();
-  const [previewTheme, setPreviewTheme] = useState(true);
   const [path, setPath] = useState(route),
-    [homologMode, setHomologMode] = useState(() => {
-      if (route() === '/previa') return true;
-      try { return sessionStorage.getItem('tr:visual-homolog') === '1'; } catch { return false; }
-    }),
     [revision, setRevision] = useState(0),
     [data, setData] = useState<Awaited<ReturnType<typeof loadPublic>> | null>(
       null,
@@ -258,24 +253,13 @@ function App() {
     ? data?.events.find((e) => e.slug === decodeURIComponent(path.slice(8)))
     : undefined;
   useEffect(() => {
-    if (path === '/previa') {
-      setHomologMode(true);
-      try { sessionStorage.setItem('tr:visual-homolog', '1'); } catch {}
-    }
-  }, [path]);
-  useEffect(() => {
-    if (homologMode && path !== '/admin') {
+    if (path !== '/admin') {
       document.documentElement.dataset.visualHomolog = '1';
     } else {
       delete document.documentElement.dataset.visualHomolog;
     }
     return () => { delete document.documentElement.dataset.visualHomolog; };
-  }, [homologMode, path]);
-  const exitHomolog = () => {
-    setHomologMode(false);
-    try { sessionStorage.removeItem('tr:visual-homolog'); } catch {}
-    if (path === '/previa') location.hash = '#/';
-  };
+  }, [path]);
   useEffect(() => {
     document.title = event
       ? event.title + " | Tá Rolando"
@@ -309,9 +293,8 @@ function App() {
           <SiteNavigation path={path}/>
         </div>
       </header>
-      <main id="main" className={(path==='/previa'||(homologMode&&path==='/')) ? 'home-preview-active' : undefined}>
-        {homologMode&&path!=='/admin'&&<div className="shell homolog-bar" role="region" aria-label="Modo de homologação visual"><div className="homolog-bar-copy"><strong>Homologação visual</strong><span>Novo visual ativo só nesta sessão. O site público segue intacto.</span></div><div className="homolog-bar-actions">{(path==='/previa'||path==='/')&&<button type="button" aria-pressed={previewTheme} onClick={()=>setPreviewTheme(!previewTheme)}>{previewTheme?'Ver sem tema':'Ver com tema'}</button>}<button type="button" className="homolog-exit" onClick={exitHomolog}>Sair da homologação</button></div></div>}
-        {(!(path==='/previa'||(homologMode&&path==='/'))||previewTheme)&&<SpecialTheme path={path==='/previa' ? '/' : path}/>}
+      <main id="main" className={(path==='/'||path==='/previa') ? 'home-preview-active' : undefined}>
+        <SpecialTheme path={path==='/previa' ? '/' : path}/>
         {error ? (
           <div className="shell page">
             <p role="alert">{error}</p>
@@ -385,7 +368,7 @@ function App() {
             </div>
           )
         ) : (
-          <><Discover {...data!} preview={path==='/previa'||homologMode}/><SubmitEvent categories={data?.categories||[]}/></>
+          <><Discover {...data!} preview/><SubmitEvent categories={data?.categories||[]}/></>
         )}
       </main>
       <footer className="shell">
@@ -401,7 +384,7 @@ function App() {
         <span>Não fique de fora. ♡</span>
       </footer>
       <CompareTray hidden={path==='/admin'||path==='/comparar'}/>
-      <MobileAppBar active={homologMode&&path!=='/admin'} path={path}/>
+      <MobileAppBar active={path!=='/admin'} path={path}/>
     </>
   );
 }
