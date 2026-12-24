@@ -12,3 +12,6 @@ verify_jwt = false
 
 [functions.openbot-search]
 verify_jwt = false
+
+[functions.admin-image-proxy]
+verify_jwt = false

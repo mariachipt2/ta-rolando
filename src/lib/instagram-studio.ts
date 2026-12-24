@@ -4,6 +4,7 @@ import type { Event } from './types';
 import { day, eventTime, TZ } from './dates';
 import { shiftDay, weekendEvents } from './weekend';
 import { storyHome } from './program-story';
+import { request } from './transport';
 import { themeActive, type ThemeData } from './special-theme';
 
 export type ArtFormat = 'story' | 'feed';
@@ -329,7 +330,9 @@ function writeWrapped(
   });
 }
 
-function loadImage(url: string): Promise<HTMLImageElement | null> {
+type LoadedPhoto = { img: HTMLImageElement; revoke?: () => void };
+
+function loadDirectImage(url: string, anonymous: boolean): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const img = new Image();
     let done = false;
@@ -343,11 +346,37 @@ function loadImage(url: string): Promise<HTMLImageElement | null> {
       finish(null);
       img.src = '';
     }, 8000);
-    img.crossOrigin = 'anonymous';
+    if (anonymous) img.crossOrigin = 'anonymous';
     img.onload = () => finish(img);
     img.onerror = () => finish(null);
     img.src = url;
   });
+}
+
+async function loadImage(url: string): Promise<LoadedPhoto | null> {
+  const direct = await loadDirectImage(url, true);
+  if (direct) return { img: direct };
+
+  // Fallback para imagens externas sem CORS (ex.: socialyte.com.br) via proxy autenticado do admin
+  try {
+    const response = await request('/api/admin/image-proxy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url }),
+    });
+    if (!response.ok) return null;
+    const blob = await response.blob();
+    if (!blob.size) return null;
+    const objectUrl = URL.createObjectURL(blob);
+    const proxied = await loadDirectImage(objectUrl, false);
+    if (!proxied) {
+      URL.revokeObjectURL(objectUrl);
+      return null;
+    }
+    return { img: proxied, revoke: () => URL.revokeObjectURL(objectUrl) };
+  } catch {
+    return null;
+  }
 }
 
 function drawRoundedBox(
@@ -512,7 +541,8 @@ export async function renderWeekendArtSlide(
     const textW = solo ? photoW : 936 - pad * 2 - photoW - 26;
 
     drawRoundedBox(ctx, photoX, photoY, photoW, photoH, 16, palette.photoBg);
-    const photo = photos[idx];
+    const loaded = photos[idx];
+    const photo = loaded?.img || null;
     if (photo) {
       const scale = Math.max(photoW / photo.naturalWidth, photoH / photo.naturalHeight);
       const drawW = photo.naturalWidth * scale;
@@ -648,6 +678,7 @@ export async function renderWeekendArtSlide(
       'image/png',
     ),
   );
+  photos.forEach((item) => item?.revoke?.());
   canvas.width = 0;
   canvas.height = 0;
   return { blob, missingPhotos };
