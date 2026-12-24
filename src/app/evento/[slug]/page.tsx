@@ -86,6 +86,14 @@ export default async function Detail({
   };
   return (
     <div className="shell detail">
+      {e.cover_url && (
+        <img
+          className="detail-ambient-backdrop"
+          src={e.cover_url}
+          alt=""
+          aria-hidden="true"
+        />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

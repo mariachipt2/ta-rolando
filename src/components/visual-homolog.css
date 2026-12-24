@@ -1,0 +1,280 @@
+/* Visual Homologation Layer — active ONLY when html[data-visual-homolog="1"] */
+
+.detail-ambient-backdrop {
+  display: none;
+}
+
+.mobile-app-bar {
+  display: none;
+}
+
+html[data-visual-homolog="1"] {
+  --bg: #08090d;
+  --card: #12141c;
+  --border: rgba(255, 255, 255, 0.085);
+  --text: #fafaf8;
+  --muted: #9da3b4;
+  --lime: #c4ff4d;
+  --purple: #9b72ff;
+  --font-display: "Plus Jakarta Sans", Inter, "Segoe UI", sans-serif;
+  --font-body: Inter, "Segoe UI", Arial, sans-serif;
+}
+
+html[data-visual-homolog="1"] body {
+  background:
+    radial-gradient(60% 38% at 18% 0%, rgba(155, 114, 255, 0.14), transparent 65%),
+    radial-gradient(50% 32% at 88% 4%, rgba(196, 255, 77, 0.09), transparent 62%),
+    var(--bg);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-visual-homolog="1"] h1,
+html[data-visual-homolog="1"] h2,
+html[data-visual-homolog="1"] h3,
+html[data-visual-homolog="1"] .logo {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+/* Glass Header */
+html[data-visual-homolog="1"] .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(8, 9, 13, 0.72);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+/* Homologation Banner */
+.homolog-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  margin-top: 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(196, 255, 77, 0.24);
+  background: linear-gradient(135deg, rgba(196, 255, 77, 0.08), rgba(155, 114, 255, 0.08));
+  font-size: 12px;
+  color: #d6dae6;
+}
+.homolog-bar-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.homolog-bar strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  letter-spacing: 0.09em;
+  color: #c4ff4d;
+  text-transform: uppercase;
+}
+.homolog-bar strong::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #c4ff4d;
+  box-shadow: 0 0 10px #c4ff4d;
+}
+.homolog-bar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.homolog-bar-actions button {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: #f4f6fb;
+  font-size: 11.5px;
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.homolog-bar-actions button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+.homolog-bar-actions .homolog-exit {
+  border-color: rgba(196, 255, 77, 0.35);
+  color: #d8ff8a;
+}
+
+/* Modern Hero & Search */
+html[data-visual-homolog="1"] .discovery-modern .home-hero h1 {
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+html[data-visual-homolog="1"] .discovery-modern .home-hero .search {
+  background: rgba(24, 27, 36, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  box-shadow: 0 14px 36px -20px rgba(0, 0, 0, 0.8);
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+html[data-visual-homolog="1"] .discovery-modern .home-hero .search:focus-within {
+  border-color: rgba(196, 255, 77, 0.65);
+  box-shadow: 0 0 0 3px rgba(196, 255, 77, 0.12);
+}
+html[data-visual-homolog="1"] .discovery-quick-filters button,
+html[data-visual-homolog="1"] .discovery-quick-filters .rain-shortcut {
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+}
+
+/* Poster-First Cards */
+html[data-visual-homolog="1"] .event-card {
+  background: linear-gradient(180deg, rgba(22, 25, 34, 0.92), rgba(14, 16, 23, 0.96));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 14px 32px -22px rgba(0, 0, 0, 0.85);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, box-shadow 220ms ease;
+}
+html[data-visual-homolog="1"] .event-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(196, 255, 77, 0.32);
+  box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.95);
+}
+html[data-visual-homolog="1"] .event-card .cover::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 44%;
+  background: linear-gradient(180deg, transparent, rgba(8, 9, 13, 0.78));
+  pointer-events: none;
+}
+html[data-visual-homolog="1"] .event-card .cover img {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-visual-homolog="1"] .event-card:hover .cover img {
+  transform: scale(1.035);
+}
+html[data-visual-homolog="1"] .event-card .price-tag {
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  z-index: 2;
+}
+html[data-visual-homolog="1"] .editorial-event-card {
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  background: rgba(18, 20, 28, 0.84);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
+}
+html[data-visual-homolog="1"] .editorial-event-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(196, 255, 77, 0.3);
+}
+
+/* Immersive Event Detail Page (Spotify / Apple Music style) */
+html[data-visual-homolog="1"] .detail {
+  position: relative;
+  isolation: isolate;
+}
+html[data-visual-homolog="1"] .detail-ambient-backdrop {
+  display: block;
+  position: fixed;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 62vh;
+  object-fit: cover;
+  filter: blur(72px) saturate(145%) brightness(0.42);
+  transform: scale(1.18);
+  opacity: 0.75;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 58%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.45) 58%, transparent 100%);
+}
+html[data-visual-homolog="1"] .detail-cover {
+  border-radius: 26px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 28px 64px -26px rgba(0, 0, 0, 0.9);
+  background: rgba(10, 12, 18, 0.72);
+  backdrop-filter: blur(14px);
+}
+html[data-visual-homolog="1"] .detail-info,
+html[data-visual-homolog="1"] .detail-aside,
+html[data-visual-homolog="1"] .detail-story {
+  background: rgba(14, 16, 24, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  border-radius: 24px;
+  padding: 24px;
+}
+
+/* Mobile App-Like Bottom Bar */
+@media (max-width: 860px) {
+  html[data-visual-homolog="1"] body {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+  html[data-visual-homolog="1"] .mobile-app-bar {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 60;
+    padding: 6px;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(13, 15, 22, 0.86);
+    backdrop-filter: blur(22px) saturate(160%);
+    -webkit-backdrop-filter: blur(22px) saturate(160%);
+    box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.9);
+  }
+  html[data-visual-homolog="1"] .mobile-app-bar a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 52px;
+    border-radius: 16px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #9da3b4;
+    text-decoration: none;
+    isolation: isolate;
+    transition: color 160ms ease;
+  }
+  html[data-visual-homolog="1"] .mobile-app-bar a.is-active {
+    color: #10140a;
+  }
+  html[data-visual-homolog="1"] .mobile-app-bar-pill {
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    background: #c4ff4d;
+    z-index: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-visual-homolog="1"] .event-card,
+  html[data-visual-homolog="1"] .event-card:hover,
+  html[data-visual-homolog="1"] .event-card .cover img,
+  html[data-visual-homolog="1"] .event-card:hover .cover img,
+  html[data-visual-homolog="1"] .editorial-event-card,
+  html[data-visual-homolog="1"] .editorial-event-card:hover {
+    transition: none;
+    transform: none;
+  }
+}

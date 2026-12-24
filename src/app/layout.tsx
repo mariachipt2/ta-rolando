@@ -1,5 +1,7 @@
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import {ServerClock} from '@/components/server-clock';
 import {NativeSpecialTheme} from '@/components/special-theme-native';
+import {VisualHomologShell} from '@/components/visual-homolog-shell';
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { MapPin, Radio } from "lucide-react";
@@ -33,10 +35,12 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
   },
 };
+const fontBody = Inter({ subsets: ["latin"], variable: "--font-body" });
+const fontDisplay = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-display" });
 export const viewport: Viewport = { themeColor: "#0B0B12" };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={`${fontBody.variable} ${fontDisplay.variable}`}>
       <body>
         <a href="#main" className="skip">
           Pular para o conteúdo
@@ -52,7 +56,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             <NativeSiteNavigation/>
           </div>
         </header>
-        <main id="main"><NativeSpecialTheme/>{children}</main>
+        <main id="main"><VisualHomologShell/><NativeSpecialTheme/>{children}</main>
         <footer className="shell">
           <Link className="logo" href="/">
             tá rolando
