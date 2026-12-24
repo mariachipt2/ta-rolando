@@ -69,7 +69,7 @@ export function EventActions({ event: e }: { event: Event }) {
         )}
       </section>
       <div className="event-secondary-actions">
-        <Share title={e.title} id={e.id} ticket="" />
+        <Share title={e.title} id={e.id} ticket="" event={e} />
         <CalendarDownload id={e.id} />
       </div>
       <ReportEvent id={e.id} />

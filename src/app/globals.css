@@ -2380,6 +2380,97 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
 .rain-alert-admin-previews h3 {
   margin: 0 0 4px;
 }
+
+/* RolePicker spring roulette, WhatsApp invite actions & card/filter polish */
+.role-picker-progress span {
+  position: relative;
+  overflow: hidden;
+}
+.role-picker-progress span i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: currentColor;
+  transform-origin: left center;
+}
+.role-picker-result-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.role-picker-result-bar .role-picker-hint {
+  margin: 0;
+  flex: 1 1 240px;
+}
+.role-picker-spin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.role-picker-spin .is-spinning {
+  animation: role-picker-dice-spin 420ms linear infinite;
+}
+@keyframes role-picker-dice-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.role-picker-result-item {
+  display: grid;
+  gap: 10px;
+  border-radius: 20px;
+  padding: 6px;
+  transition: box-shadow 220ms ease;
+}
+.role-picker-result-item.is-spinning-focus {
+  box-shadow: 0 0 0 2px #d7ff5080;
+}
+.role-picker-result-item.is-winner {
+  box-shadow: 0 0 0 2px #d7ff50, 0 14px 36px -14px #d7ff5055;
+}
+.role-picker-winner-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #d7ff50 !important;
+  color: #10140a !important;
+  font-weight: 700;
+}
+.role-picker-invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.role-picker-invite-actions .button {
+  flex: 1 1 140px;
+  justify-content: center;
+  min-height: 38px;
+  padding: 7px 11px;
+  font-size: 13px;
+}
+.event-card {
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease;
+}
+.event-card:hover {
+  transform: translateY(-3px);
+}
+.discovery-quick-filters button {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 140ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .role-picker-spin .is-spinning {
+    animation: none;
+  }
+  .event-card,
+  .event-card:hover,
+  .discovery-quick-filters button {
+    transition: none;
+    transform: none;
+  }
+}
 @media (max-width: 600px) {
   .rain-alert-banner {
     flex-wrap: wrap;

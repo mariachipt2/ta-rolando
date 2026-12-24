@@ -7,7 +7,7 @@ import { RainAlertBanner } from './rain-alert-banner';
 import {useNow} from '@/lib/use-now';
 import Link from 'next/link';
 import { useEffect, useId, useMemo, useRef, useState } from "react";
-import { LazyMotion, domAnimation, m, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { AnimatePresence, LazyMotion, domAnimation, m, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import {
   Search,
   Umbrella,
@@ -193,6 +193,7 @@ export function Discover({
     categoryTrigger.current?.focus();
   };
   const now=useNow();
+  const reduceMotion = useReducedMotion();
   const active = !!(
     childrenOnly ||
     query ||
@@ -337,105 +338,119 @@ export function Discover({
           </div>
           <AgendaSpecialBanner/>
           <RainAlertBanner events={future} placement="home"/>
+          <LazyMotion features={domAnimation} strict>
           <div className="period-list discovery-quick-filters" role="group" aria-label="Filtros rápidos">
             {[
               ["today", "Hoje"],
               ["weekend", "Fim de semana"],
             ].map(([v, t]) => (
-              <button
+              <m.button
                 key={v}
                 className={period === v ? "active" : ""}
                 aria-pressed={period === v}
+                whileTap={reduceMotion ? undefined : { scale: 0.96 }}
                 onClick={() => setPeriod(period === v ? "all" : v)}
               >
                 {t}
-              </button>
+              </m.button>
             ))}
-            <button
+            <m.button
               className={price === "free" ? "active" : ""}
               aria-pressed={price === "free"}
+              whileTap={reduceMotion ? undefined : { scale: 0.96 }}
               onClick={() => setPrice(price === "free" ? "all" : "free")}
             >
               ✦ Gratuitos
-            </button>
+            </m.button>
             <Link href="/cobertos" className="rain-shortcut"><Umbrella size={16}/> Tá chovendo?</Link>
-            {hideNightlife && <button className="active" aria-pressed="true" onClick={() => updateNightlife(false)}>
+            {hideNightlife && <m.button className="active" aria-pressed="true" whileTap={reduceMotion ? undefined : { scale: 0.96 }} onClick={() => updateNightlife(false)}>
               Bares e baladas ocultos <X size={15} aria-hidden="true" />
-            </button>}
+            </m.button>}
           </div>
-          <div id={advancedFilterId} hidden={!filters}>
-            <div className="filter-panel">
-              <label>
-                Período
-                <select aria-label="Período" value={period} onChange={(e) => setPeriod(e.target.value)}>
-                  <option value="all">Qualquer dia</option>
-                  <option value="today">Hoje</option>
-                  <option value="tomorrow">Amanhã</option>
-                  <option value="weekend">Fim de semana</option>
-                  <option value="week">Próximos 7 dias</option>
-                </select>
-              </label>
-              <label>
-                Data
-                <input
-                  type="date"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                />
-              </label>
-              <label>
-                Local ou bairro
-                <input
-                  value={place}
-                  onChange={(e) => setPlace(e.target.value)}
-                  placeholder="Ex.: Centro"
-                />
-              </label>
-              <PriceFilter kind={price} min={minPrice} max={maxPrice} onKindChange={setPrice} onMinChange={setMinPrice} onMaxChange={setMaxPrice}/>
-            </div>
-            <div className="discovery-categories" onKeyDown={e => {
-              if (e.key === 'Escape' && categoriesOpen) {
-                setCategoriesOpen(false);
-                categoryTrigger.current?.focus();
-              }
-            }}>
-              <button ref={categoryTrigger} className="category-toggle" aria-expanded={categoriesOpen} aria-controls={categoryPanelId} onClick={() => setCategoriesOpen(!categoriesOpen)}>
-                {selectedCategory ? <CategoryIcon name={selectedCategory.icon} /> : <Sparkles size={20} />}
-                <span><small>Tipo de rolê</small>{selectedCategory?.name || 'Todos os rolês'}</span>
-                <ChevronDown size={18} className="category-chevron" />
-              </button>
-            <div className="category-list" id={categoryPanelId} hidden={!categoriesOpen}>
-              <button
-                className={!category ? "selected" : ""}
-                aria-pressed={!category}
-                onClick={() => selectCategory("")}
+          <AnimatePresence initial={false}>
+            {filters && (
+              <m.div
+                id={advancedFilterId}
+                initial={reduceMotion ? false : { opacity: 0, y: -8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={reduceMotion ? { duration: 0 } : { duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
               >
-                <Sparkles size={20} /> Todos os rolês
-              </button>
-              {categories.filter(c => !hideNightlife || !isNightlifeCategory(c)).map((c) => (
-                <button
-                  key={c.id}
-                  className={category === c.id ? "selected" : ""}
-                  aria-pressed={category === c.id}
-                  onClick={() => selectCategory(c.id)}
-                >
-                  <CategoryIcon name={c.icon} />
-                  {c.name}
-                </button>
-              ))}
-            </div>
-            </div>
-            <div className="family-filter" role="group" aria-label="Preferências de eventos">
-              <button type="button" className="button secondary" aria-pressed={hideNightlife} onClick={() => updateNightlife(!hideNightlife)}>
-                Ocultar bares e baladas
-              </button>
-              {religiousCategory && <button type="button" className="button secondary" aria-pressed={category === religiousCategory.id}
-                onClick={() => setCategory(category === religiousCategory.id ? "" : religiousCategory.id)}>
-                Eventos religiosos
-              </button>}
-            </div>
-            <div className="family-filter"><button className={'button secondary '+(childrenOnly?'selected':'')} aria-pressed={childrenOnly} onClick={()=>setChildrenOnly(!childrenOnly)}>Para crianças</button>{childrenOnly&&<small>Somente eventos informados como adequados para crianças. Confira também a classificação indicativa.</small>}</div>
-          </div>
+                <div className="filter-panel">
+                  <label>
+                    Período
+                    <select aria-label="Período" value={period} onChange={(e) => setPeriod(e.target.value)}>
+                      <option value="all">Qualquer dia</option>
+                      <option value="today">Hoje</option>
+                      <option value="tomorrow">Amanhã</option>
+                      <option value="weekend">Fim de semana</option>
+                      <option value="week">Próximos 7 dias</option>
+                    </select>
+                  </label>
+                  <label>
+                    Data
+                    <input
+                      type="date"
+                      value={date}
+                      onChange={(e) => setDate(e.target.value)}
+                    />
+                  </label>
+                  <label>
+                    Local ou bairro
+                    <input
+                      value={place}
+                      onChange={(e) => setPlace(e.target.value)}
+                      placeholder="Ex.: Centro"
+                    />
+                  </label>
+                  <PriceFilter kind={price} min={minPrice} max={maxPrice} onKindChange={setPrice} onMinChange={setMinPrice} onMaxChange={setMaxPrice}/>
+                </div>
+                <div className="discovery-categories" onKeyDown={e => {
+                  if (e.key === 'Escape' && categoriesOpen) {
+                    setCategoriesOpen(false);
+                    categoryTrigger.current?.focus();
+                  }
+                }}>
+                  <button ref={categoryTrigger} className="category-toggle" aria-expanded={categoriesOpen} aria-controls={categoryPanelId} onClick={() => setCategoriesOpen(!categoriesOpen)}>
+                    {selectedCategory ? <CategoryIcon name={selectedCategory.icon} /> : <Sparkles size={20} />}
+                    <span><small>Tipo de rolê</small>{selectedCategory?.name || 'Todos os rolês'}</span>
+                    <ChevronDown size={18} className="category-chevron" />
+                  </button>
+                <div className="category-list" id={categoryPanelId} hidden={!categoriesOpen}>
+                  <button
+                    className={!category ? "selected" : ""}
+                    aria-pressed={!category}
+                    onClick={() => selectCategory("")}
+                  >
+                    <Sparkles size={20} /> Todos os rolês
+                  </button>
+                  {categories.filter(c => !hideNightlife || !isNightlifeCategory(c)).map((c) => (
+                    <button
+                      key={c.id}
+                      className={category === c.id ? "selected" : ""}
+                      aria-pressed={category === c.id}
+                      onClick={() => selectCategory(c.id)}
+                    >
+                      <CategoryIcon name={c.icon} />
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+                </div>
+                <div className="family-filter" role="group" aria-label="Preferências de eventos">
+                  <button type="button" className="button secondary" aria-pressed={hideNightlife} onClick={() => updateNightlife(!hideNightlife)}>
+                    Ocultar bares e baladas
+                  </button>
+                  {religiousCategory && <button type="button" className="button secondary" aria-pressed={category === religiousCategory.id}
+                    onClick={() => setCategory(category === religiousCategory.id ? "" : religiousCategory.id)}>
+                    Eventos religiosos
+                  </button>}
+                </div>
+                <div className="family-filter"><button className={'button secondary '+(childrenOnly?'selected':'')} aria-pressed={childrenOnly} onClick={()=>setChildrenOnly(!childrenOnly)}>Para crianças</button>{childrenOnly&&<small>Somente eventos informados como adequados para crianças. Confira também a classificação indicativa.</small>}</div>
+              </m.div>
+            )}
+          </AnimatePresence>
+          </LazyMotion>
         </div>
         <HomeSpotlight events={spotlight} />
       </section>
@@ -444,7 +459,20 @@ export function Discover({
       {(!preview||!active)&&<div className="shell role-picker-home"><RolePicker events={future} categories={categories} error={error}/></div>}
       <div id="explorar">
         {error&&<p className="shell notice" role="alert">Não conseguimos consultar os eventos agora. Recarregue a página em alguns instantes.</p>}
-        {active&&<div className="shell agenda-filter-summary"><p role="status">{filtered.length} {filtered.length===1?'evento encontrado':'eventos encontrados'} com os filtros selecionados.</p><button className="clear" onClick={clear}><X size={15}/> Limpar filtros</button></div>}
+        <LazyMotion features={domAnimation} strict>
+          <AnimatePresence initial={false}>
+            {active&&<m.div
+              className="shell agenda-filter-summary"
+              initial={reduceMotion ? false : { opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={reduceMotion ? undefined : { opacity: 0, y: -4 }}
+              transition={reduceMotion ? { duration: 0 } : { duration: 0.18 }}
+            >
+              <p role="status">{filtered.length} {filtered.length===1?'evento encontrado':'eventos encontrados'} com os filtros selecionados.</p>
+              <button className="clear" onClick={clear}><X size={15}/> Limpar filtros</button>
+            </m.div>}
+          </AnimatePresence>
+        </LazyMotion>
         <DailyAgendaPreview key={JSON.stringify([query,category,price,minPrice,maxPrice,place,childrenOnly,hideNightlife])} initialView={query.trim()?'all':'day'} events={filtered} now={now} period={period} dateFilter={date} onViewChange={()=>{setPeriod('all');setDate('')}}/>
       </div>
       {!active&&<div className="shell discovery editorial-discovery">
