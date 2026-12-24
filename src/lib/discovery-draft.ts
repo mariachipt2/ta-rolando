@@ -13,7 +13,7 @@ export function discoveryDraft(item: DiscoveredEvent, categoryId: string, entry:
     cover_url: cover,
     gallery: [],
     status: 'draft',
-    additional_info: `Fonte da busca: ${source_url}\nDados consultados em ${searchedAt}. Conferir informações antes de publicar.${cover ? '\nCartaz na fonte (verificar autorização de uso): ' + cover : ''}`,
+    additional_info: '',
   };
 }
 

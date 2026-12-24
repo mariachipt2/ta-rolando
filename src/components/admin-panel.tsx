@@ -63,6 +63,7 @@ export function AdminPanel({
   const [statusFilter,setStatusFilter]=useState<'all'|'published'|'draft'|'scheduled'|'sold_out'>('all');
   const [categoryFilter,setCategoryFilter]=useState('');
   const [openBotOnly,setOpenBotOnly]=useState(false);
+  const [fromDiscovery,setFromDiscovery]=useState(false);
   const [previewEvent,setPreviewEvent]=useState<Event|null>(null);
   const router = useRouter();
   const linkedDraft = draftId ? events.find(event => event.id === draftId && event.status === "draft" && event.slug.startsWith("openbot-")) : undefined;
@@ -86,7 +87,8 @@ export function AdminPanel({
   const refresh = (savedAt: string) => {
     clearDraftLink();
     setReceipt(savedAt);
-    if(!edit?.id&&edit?.additional_info?.startsWith('Fonte da busca:'))setTab('discovery');
+    if(!edit?.id&&fromDiscovery)setTab('discovery');
+    setFromDiscovery(false);
     setHistoryEvent(null);
     setEdit(null);
     setReviewId(undefined);
@@ -213,7 +215,7 @@ export function AdminPanel({
       {tab==='artists'&&<AdminArtists onSaved={setReceipt} onDirtyChange={setDirty}/>}
       {tab==='organizers'&&<AdminOrganizers events={allEvents} onSaved={setReceipt} onDirtyChange={setDirty}/>}
       {tab==='venues'&&<AdminVenues events={allEvents} onSaved={setReceipt} onDirtyChange={setDirty} onEvent={v=>{setReviewId(undefined);setEdit({...venueEvent(v),status:'draft'});setTab('events')}}/>}
-      <div hidden={tab!=='discovery'}><AdminDiscovery onMarked={setReceipt} events={allEvents} categories={categories} onReview={event=>{setReviewId(undefined);setEdit(event);setTab('events')}}/></div>
+      <div hidden={tab!=='discovery'}><AdminDiscovery onMarked={setReceipt} events={allEvents} categories={categories} onReview={event=>{setReviewId(undefined);setFromDiscovery(!event.id);setEdit(event);setTab('events')}}/></div>
       {tab==='pending'&&<AdminPending events={events} submissions={submissions} onEdit={event=>openPending(event)} onTrash={event=>void remove(event)} busy={busy} onSubmissions={()=>setTab('submissions')}/>}
       {tab==='trash'&&<EventTrash events={allEvents.filter(e=>!!e.deleted_at)} onSaved={refresh} onHistory={setHistoryEvent}/>}
       {tab==='reports'&&<AdminReports reports={reports} events={allEvents} onSaved={refresh} onEdit={e=>{setReviewId(undefined);setEdit(e);setTab('events')}}/>}
@@ -247,9 +249,9 @@ export function AdminPanel({
               key={edit.id || "new"}
               event={edit}
               savedEvents={events}
-              initialUnsaved={!edit.id&&!!edit.additional_info?.startsWith('Fonte da busca:')}
+              initialUnsaved={!edit.id&&fromDiscovery}
               categories={categories}
-              onClose={() => {clearDraftLink();if(!edit.id&&edit.additional_info?.startsWith('Fonte da busca:'))setTab('discovery');setEdit(null)}}
+              onClose={() => {clearDraftLink();if(!edit.id&&fromDiscovery)setTab('discovery');setFromDiscovery(false);setEdit(null)}}
               onSaved={refresh}
               submissionId={reviewId}
               submissionPhoto={submissions.find(s=>s.id===reviewId)?.photo_url}

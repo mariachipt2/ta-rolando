@@ -9,15 +9,15 @@ const item = {
   starts_at: '2026-11-21T22:00:00-03:00', venue_name: 'Garajão', is_free: null, missing: ['Categoria'],
 } as DiscoveredEvent;
 
-test('Revisar um resultado mantém o cartaz na capa do rascunho e a referência da origem', () => {
+test('Revisar um resultado mantém o cartaz na capa do rascunho e deixa informações adicionais vazias', () => {
   const draft = discoveryDraft(item, 'categoria', 'paid', '2026-11-19T12:00:00Z');
   assert.equal(draft.cover_url, item.image_url);
   assert.equal(draft.status, 'draft');
   assert.equal(draft.is_free, false);
   assert.equal(draft.category_id, 'categoria');
   assert.equal(draft.family_friendly, null);
+  assert.equal(draft.additional_info, '');
   assert.deepEqual(draft.gallery, []);
-  assert.equal(discoverySourceCover(draft), item.image_url);
   assert.equal('image_url' in draft, false);
   assert.equal('missing' in draft, false);
 });
