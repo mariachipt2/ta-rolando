@@ -3,6 +3,8 @@ import { AdminArtists } from "./admin-artists";
 import { AdminAgendaSpecial } from './admin-agenda-special';
 import { AdminRainAlert } from './admin-rain-alert';
 import { AdminInstagramStudio } from './admin-instagram-studio';
+import { AdminWeekendThermometer } from './admin-weekend-thermometer';
+import { AdminCommandPalette } from './admin-command-palette';
 import { AdminStatistics } from './admin-statistics';
 import type { EventMetric } from '@/lib/admin-statistics';
 import {AdminNavigation,adminSection} from './admin-navigation';
@@ -138,7 +140,26 @@ export function AdminPanel({
             Sua agenda, no controle<span className="lime">.</span>
           </h1>
         </div>
-        <div className="admin-header-actions"><AdminNotifications/><button
+        <div className="admin-header-actions">
+          <AdminCommandPalette
+            events={events}
+            onSelectTab={jumpTab}
+            onNewEvent={() => {
+              if (dirty && !confirm('Há alterações não salvas. Sair sem salvar?')) return;
+              setReviewId(undefined);
+              setFromDiscovery(false);
+              setTab('events');
+              setEdit({});
+            }}
+            onEditEvent={(ev) => {
+              if (dirty && !confirm('Há alterações não salvas. Sair sem salvar?')) return;
+              setReviewId(undefined);
+              setFromDiscovery(false);
+              setTab('events');
+              setEdit(ev);
+            }}
+          />
+          <AdminNotifications/><button
           className="button secondary"
           onClick={async () => {
             await request("/api/admin/login", { method: "DELETE" });
@@ -176,6 +197,25 @@ export function AdminPanel({
           <small>Gerar Stories e Feed</small>
         </button>
       </div>
+      <AdminWeekendThermometer
+        events={events}
+        now={now}
+        onEditEvent={(ev) => {
+          if (dirty && !confirm('Há alterações não salvas. Sair sem salvar?')) return;
+          setReviewId(undefined);
+          setFromDiscovery(false);
+          setTab('events');
+          setEdit(ev);
+        }}
+        onNewEvent={() => {
+          if (dirty && !confirm('Há alterações não salvas. Sair sem salvar?')) return;
+          setReviewId(undefined);
+          setFromDiscovery(false);
+          setTab('events');
+          setEdit({});
+        }}
+        onOpenInstagram={() => jumpTab('instagram')}
+      />
       <div className="stats-grid admin-overview">
         {[
           ["Eventos cadastrados", events.length],
