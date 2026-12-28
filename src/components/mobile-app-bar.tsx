@@ -1,11 +1,12 @@
 "use client";
 import Link from 'next/link';
-import { Compass, CalendarRange, Umbrella, Bookmark } from 'lucide-react';
+import { Compass, CalendarRange, Umbrella, Bookmark, MapPin } from 'lucide-react';
 import { LazyMotion, domAnimation, m, useReducedMotion } from 'motion/react';
 
 const items = [
   { key: 'home', href: '/', match: (p: string) => p === '/' || p === '/previa', label: 'Explorar', icon: Compass },
-  { key: 'weekend', href: '/fim-de-semana', match: (p: string) => p === '/fim-de-semana', label: 'Fim de semana', icon: CalendarRange },
+  { key: 'map', href: '/mapa', match: (p: string) => p === '/mapa', label: 'Mapa', icon: MapPin },
+  { key: 'weekend', href: '/fim-de-semana', match: (p: string) => p === '/fim-de-semana', label: 'Fds', icon: CalendarRange },
   { key: 'covered', href: '/cobertos', match: (p: string) => p === '/cobertos', label: 'Cobertos', icon: Umbrella },
   { key: 'agenda', href: '/agenda', match: (p: string) => p === '/agenda', label: 'Agenda', icon: Bookmark },
 ] as const;

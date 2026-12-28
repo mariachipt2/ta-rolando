@@ -37,6 +37,7 @@ import { transport, loadPublic, loadAdmin, configured } from "./api";
 
 const AdminLogin = lazy(() => import("@/components/admin-login").then(({ AdminLogin }) => ({ default: AdminLogin })));
 const AdminPanel = lazy(() => import("@/components/admin-panel").then(({ AdminPanel }) => ({ default: AdminPanel })));
+const EventMap = lazy(() => import("@/components/event-map").then(({ EventMap }) => ({ default: EventMap })));
 import "@/app/globals.css";
 configureTransport(transport);
 const route = () => location.hash.slice(1).split("?")[0] || "/";
@@ -272,6 +273,7 @@ function App() {
         : path === '/programacao-compartilhada' ? 'Programação compartilhada | Tá Rolando'
         : path === '/organizadores' ? 'Organizadores | Tá Rolando'
         : path === '/cobertos' ? 'Tá chovendo? Locais cobertos | Tá Rolando'
+        : path === '/mapa' ? 'Mapa dos rolês em Ipatinga | Tá Rolando'
         : path === '/fim-de-semana' ? 'Resumo do fim de semana | Tá Rolando'
         : path === '/linha-do-tempo'
           ? 'Calendário de eventos | Tá Rolando'
@@ -350,6 +352,10 @@ function App() {
           <AgendaSpecialPage key={revision} events={data?.events||[]} error={data?.error} selection={Object.fromEntries(new URLSearchParams(location.hash.split('?')[1]||''))}/>
         ) : path === '/cobertos' ? (
           <CoveredEvents events={data?.events||[]} error={data?.error} initialPeriod={new URLSearchParams(location.hash.split('?')[1]||'').get('periodo')}/>
+        ) : path === '/mapa' ? (
+          <Suspense fallback={<div className="shell page" role="status">Carregando mapa de Ipatinga…</div>}>
+            <EventMap events={data?.events||[]} error={data?.error}/>
+          </Suspense>
         ) : path === '/fim-de-semana' ? (
           <WeekendSummary key={revision} events={data?.events||[]} error={data?.error} initialStart={new URLSearchParams(location.hash.split('?')[1]||'').get('inicio')}/>
         ) : path === '/linha-do-tempo' ? (
