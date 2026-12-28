@@ -1,6 +1,15 @@
 import fs from "node:fs";
 fs.cpSync("public/icons", "dist-pages/icons", { recursive: true });
 fs.copyFileSync("public/offline.html", "dist-pages/offline.html");
+fs.mkdirSync("dist-pages/assets", { recursive: true });
+fs.copyFileSync(
+  "node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs",
+  "dist-pages/assets/maplibre-gl-worker.mjs",
+);
+fs.copyFileSync(
+  "node_modules/maplibre-gl/dist/maplibre-gl-shared.mjs",
+  "dist-pages/assets/maplibre-gl-shared.mjs",
+);
 fs.writeFileSync("dist-pages/.nojekyll", "");
 fs.copyFileSync("dist-pages/index.html", "dist-pages/404.html");
 fs.writeFileSync(

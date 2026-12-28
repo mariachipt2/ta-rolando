@@ -8,29 +8,32 @@ import { getEventLiveStatus } from './event-live-status';
 export const IPATINGA_CENTER: [number, number] = [-42.5415, -19.4728]; // [lng, lat]
 export const NEARBY_RADIUS_KM = 2;
 
-export const IPATINGA_DARK_MAP_STYLE = {
+// OpenFreeMap Dark: 100% open-source, vetorial dark mode, gratuito e SEM API key.
+export const IPATINGA_DARK_MAP_STYLE = 'https://tiles.openfreemap.org/styles/dark';
+
+// Fallback OpenStreetMap (também 100% gratuito e sem API key)
+export const IPATINGA_OSM_FALLBACK_STYLE = {
   version: 8 as const,
   glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
   sources: {
-    'carto-dark': {
+    'osm-tiles': {
       type: 'raster' as const,
-      tiles: [
-        'https://a.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-        'https://b.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-        'https://c.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-        'https://d.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png',
-      ],
+      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
       tileSize: 256,
-      attribution: '© OpenStreetMap · © CARTO',
+      attribution: '© OpenStreetMap contributors',
     },
   },
   layers: [
     {
-      id: 'carto-dark-layer',
+      id: 'osm-dark-layer',
       type: 'raster' as const,
-      source: 'carto-dark',
-      minzoom: 0,
-      maxzoom: 20,
+      source: 'osm-tiles',
+      paint: {
+        'raster-saturation': -0.82,
+        'raster-brightness-max': 0.42,
+        'raster-brightness-min': 0.04,
+        'raster-contrast': 0.25,
+      },
     },
   ],
 };
