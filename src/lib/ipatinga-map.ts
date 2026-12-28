@@ -1,10 +1,16 @@
+import { formatInTimeZone } from 'date-fns-tz';
 import type { Event } from './types';
 import { agendaSelection } from './daily-agenda';
-import { inPeriod } from './dates';
+import { inPeriod, TZ } from './dates';
+import { forChildren, isNightlifeCategory } from './event-discovery';
+import { getEventLiveStatus } from './event-live-status';
 
 export const IPATINGA_CENTER: [number, number] = [-42.5415, -19.4728]; // [lng, lat]
+export const NEARBY_RADIUS_KM = 2;
+
 export const IPATINGA_DARK_MAP_STYLE = {
   version: 8 as const,
+  glyphs: 'https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf',
   sources: {
     'carto-dark': {
       type: 'raster' as const,
@@ -29,7 +35,20 @@ export const IPATINGA_DARK_MAP_STYLE = {
   ],
 };
 
-export type MapFilterKind = 'all' | 'today' | 'weekend' | 'free' | 'covered';
+export type MapFilterKind = 'all' | 'now' | 'tonight' | 'weekend' | 'free' | 'covered';
+export type MapLayerTheme = 'all' | 'live' | 'nightlife' | 'culture' | 'covered';
+
+export const LAYER_COLORS: Record<Exclude<MapLayerTheme, 'all'>, string> = {
+  live: '#c4ff4d',
+  nightlife: '#c084fc',
+  culture: '#fbbf24',
+  covered: '#7dd3fc',
+};
+
+export interface UserCoords {
+  lng: number;
+  lat: number;
+}
 
 export interface MapPinGroup {
   id: string;
@@ -39,6 +58,10 @@ export interface MapPinGroup {
   lat: number;
   approximate: boolean;
   hasCovered: boolean;
+  hasLive: boolean;
+  layer: Exclude<MapLayerTheme, 'all'>;
+  color: string;
+  distanceKm?: number;
   events: Event[];
 }
 
@@ -158,37 +181,174 @@ export function resolveEventCoordinates(
   };
 }
 
+export function distanceKm(a: UserCoords, b: UserCoords): number {
+  const R = 6371;
+  const toRad = (deg: number) => (deg * Math.PI) / 180;
+  const dLat = toRad(b.lat - a.lat);
+  const dLng = toRad(b.lng - a.lng);
+  const lat1 = toRad(a.lat);
+  const lat2 = toRad(b.lat);
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+export function formatDistance(km: number): string {
+  if (km < 1) return `${Math.max(50, Math.round((km * 1000) / 50) * 50)} m`;
+  return `${km.toFixed(1).replace('.', ',')} km`;
+}
+
+export function createCirclePolygon(
+  center: UserCoords,
+  radiusKm = NEARBY_RADIUS_KM,
+  steps = 64,
+) {
+  const coords: [number, number][] = [];
+  const latRad = (center.lat * Math.PI) / 180;
+  const dLat = radiusKm / 110.574;
+  const dLng = radiusKm / (111.32 * Math.cos(latRad));
+  for (let i = 0; i <= steps; i++) {
+    const angle = (i / steps) * Math.PI * 2;
+    coords.push([
+      center.lng + Math.cos(angle) * dLng,
+      center.lat + Math.sin(angle) * dLat,
+    ]);
+  }
+  return {
+    type: 'FeatureCollection' as const,
+    features: [
+      {
+        type: 'Feature' as const,
+        properties: {},
+        geometry: {
+          type: 'Polygon' as const,
+          coordinates: [coords],
+        },
+      },
+    ],
+  };
+}
+
+export function isTonightEvent(event: Event, now: Date): boolean {
+  if (!inPeriod(event.starts_at, event.ends_at, 'today', now)) return false;
+  if (event.time_tbd) return false;
+  const startHour = Number(formatInTimeZone(event.starts_at, TZ, 'H'));
+  if (startHour >= 18) return true;
+  if (event.ends_at) {
+    const endHour = Number(formatInTimeZone(event.ends_at, TZ, 'H'));
+    return endHour >= 18 || endHour <= 5;
+  }
+  return false;
+}
+
+export function classifyEventLayer(
+  event: Event,
+  nowMs: number,
+): Exclude<MapLayerTheme, 'all'> {
+  if (getEventLiveStatus(event, nowMs)) return 'live';
+  if (event.environment === 'coberto') return 'covered';
+  const catName = norm(event.categories?.name || '');
+  if (
+    event.nightlife_venue ||
+    isNightlifeCategory(event.categories) ||
+    /show|musica|festa|bar|balada/.test(catName)
+  ) {
+    return 'nightlife';
+  }
+  if (forChildren(event) || /cultura|teatro|cinema|familia|esporte|feira/.test(catName)) {
+    return 'culture';
+  }
+  return 'nightlife';
+}
+
 export function filterMapEvents(
   events: Event[],
   now: Date,
-  filter: MapFilterKind = 'all',
-  neighborhood = '',
+  options: {
+    filter?: MapFilterKind;
+    layer?: MapLayerTheme;
+    neighborhood?: string;
+    query?: string;
+    nearUser?: UserCoords | null;
+    radiusKm?: number;
+  } = {},
 ): Event[] {
+  const {
+    filter = 'all',
+    layer = 'all',
+    neighborhood = '',
+    query = '',
+    nearUser = null,
+    radiusKm = NEARBY_RADIUS_KM,
+  } = options;
+
+  const nowMs = now.getTime();
   const base = agendaSelection(events, '', now, 'all').events;
   const targetHood = norm(neighborhood);
+  const needle = norm(query);
+
   return base.filter((event) => {
-    if (filter === 'today' && !inPeriod(event.starts_at, event.ends_at, 'today', now)) {
-      return false;
-    }
+    if (filter === 'now' && !getEventLiveStatus(event, nowMs)) return false;
+    if (filter === 'tonight' && !isTonightEvent(event, now)) return false;
     if (filter === 'weekend' && !inPeriod(event.starts_at, event.ends_at, 'weekend', now)) {
       return false;
     }
     if (filter === 'free' && !event.is_free) return false;
     if (filter === 'covered' && event.environment !== 'coberto') return false;
+
+    if (layer !== 'all') {
+      if (layer === 'covered' && event.environment !== 'coberto') return false;
+      else if (layer === 'live' && !getEventLiveStatus(event, nowMs)) return false;
+      else if (layer !== 'covered' && layer !== 'live' && classifyEventLayer(event, nowMs) !== layer) {
+        return false;
+      }
+    }
+
     if (targetHood && norm(event.neighborhood || '') !== targetHood) return false;
+
+    if (needle) {
+      const hay = norm(
+        [
+          event.title,
+          event.venue_name,
+          event.neighborhood,
+          event.categories?.name || '',
+          ...(event.artists || []).map((a) => a.name),
+        ].join(' '),
+      );
+      if (!hay.includes(needle)) return false;
+    }
+
+    if (nearUser) {
+      const coords = resolveEventCoordinates(event);
+      if (distanceKm(nearUser, coords) > radiusKm) return false;
+    }
+
     return true;
   });
 }
 
-export function groupMapPins(events: Event[]): MapPinGroup[] {
+export function groupMapPins(
+  events: Event[],
+  nowMs = Date.now(),
+  nearUser?: UserCoords | null,
+): MapPinGroup[] {
   const groups = new Map<string, MapPinGroup>();
   for (const event of events) {
     const coords = resolveEventCoordinates(event);
     const key = `${coords.lng.toFixed(4)}:${coords.lat.toFixed(4)}`;
+    const live = !!getEventLiveStatus(event, nowMs);
+    const layer = classifyEventLayer(event, nowMs);
     const existing = groups.get(key);
     if (existing) {
       existing.events.push(event);
       if (event.environment === 'coberto') existing.hasCovered = true;
+      if (live) {
+        existing.hasLive = true;
+        existing.layer = 'live';
+        existing.color = LAYER_COLORS.live;
+      }
     } else {
       groups.set(key, {
         id: key,
@@ -198,11 +358,40 @@ export function groupMapPins(events: Event[]): MapPinGroup[] {
         lat: coords.lat,
         approximate: coords.approximate,
         hasCovered: event.environment === 'coberto',
+        hasLive: live,
+        layer,
+        color: LAYER_COLORS[layer],
+        distanceKm: nearUser ? distanceKm(nearUser, coords) : undefined,
         events: [event],
       });
     }
   }
-  return [...groups.values()];
+  const result = [...groups.values()];
+  if (nearUser) {
+    result.sort((a, b) => (a.distanceKm ?? 999) - (b.distanceKm ?? 999));
+  }
+  return result;
+}
+
+export function pinsToGeoJson(pins: MapPinGroup[]) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: pins.map((pin) => ({
+      type: 'Feature' as const,
+      properties: {
+        pinId: pin.id,
+        label: pin.label,
+        count: pin.events.length,
+        countLabel: pin.events.length > 1 ? String(pin.events.length) : '',
+        color: pin.color,
+        isLive: pin.hasLive ? 1 : 0,
+      },
+      geometry: {
+        type: 'Point' as const,
+        coordinates: [pin.lng, pin.lat] as [number, number],
+      },
+    })),
+  };
 }
 
 export function googleMapsRouteUrl(

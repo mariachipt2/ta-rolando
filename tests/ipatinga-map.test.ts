@@ -1,14 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  classifyEventLayer,
+  createCirclePolygon,
+  distanceKm,
   filterMapEvents,
+  formatDistance,
   googleMapsRouteUrl,
   groupMapPins,
+  isTonightEvent,
+  pinsToGeoJson,
   resolveEventCoordinates,
 } from '../src/lib/ipatinga-map';
 import type { Event } from '../src/lib/types';
 
-const now = new Date('2030-11-20T12:00:00-03:00');
+const now = new Date('2030-11-22T17:30:00-03:00'); // sexta-feira 17:30
 
 const makeEvent = (id: string, extra: Partial<Event> = {}): Event =>
   ({
@@ -43,7 +49,7 @@ test('resolveEventCoordinates encontra locais famosos exatos e bairros conhecido
   assert.ok(horto.lat < -19.48 && horto.lat > -19.5);
 });
 
-test('groupMapPins agrupa múltiplos eventos no mesmo local e sinaliza locais cobertos', () => {
+test('groupMapPins e pinsToGeoJson agrupam eventos, calculam distância e geram GeoJSON válido', () => {
   const e1 = makeEvent('a1', {
     venue_name: 'Shopping Vale do Aço',
     environment: 'coberto',
@@ -53,28 +59,71 @@ test('groupMapPins agrupa múltiplos eventos no mesmo local e sinaliza locais co
     environment: 'coberto',
   });
   const e3 = makeEvent('a3', {
-    venue_name: 'Teatro Zélia Olguin',
-    neighborhood: 'Cariru',
-    environment: 'coberto',
+    venue_name: 'Parque Ipanema',
+    starts_at: '2030-11-22T18:30:00-03:00', // começa em 1h -> live/soon
   });
 
-  const pins = groupMapPins([e1, e2, e3]);
+  const user = { lng: -42.5482, lat: -19.4718 }; // no Parque Ipanema
+  const pins = groupMapPins([e1, e2, e3], now.getTime(), user);
   assert.equal(pins.length, 2);
-  assert.equal(pins[0].events.length, 2);
-  assert.equal(pins[0].hasCovered, true);
+  // Ordenado por proximidade: Parque Ipanema primeiro
+  assert.equal(pins[0].hasLive, true);
+  assert.equal(pins[0].layer, 'live');
+  assert.ok((pins[0].distanceKm ?? 99) < 0.2);
+
+  const fc = pinsToGeoJson(pins);
+  assert.equal(fc.type, 'FeatureCollection');
+  assert.equal(fc.features.length, 2);
+  assert.equal(fc.features[1].properties.count, 2);
 });
 
-test('filterMapEvents aplica filtros rápidos e bairro e googleMapsRouteUrl gera link válido', () => {
-  const list = [
-    makeEvent('free-cov', { is_free: true, environment: 'coberto', neighborhood: 'Cidade Nobre' }),
-    makeEvent('paid-open', { is_free: false, environment: 'ao_ar_livre', neighborhood: 'Horto' }),
-    makeEvent('draft', { status: 'draft' }),
-  ];
+test('filterMapEvents aplica Agora, Hoje à noite, busca por texto, camada e raio de 2 km', () => {
+  const soon = makeEvent('soon', {
+    title: 'Rock no Parque',
+    venue_name: 'Parque Ipanema',
+    starts_at: '2030-11-22T18:30:00-03:00',
+  });
+  const tonightFar = makeEvent('far', {
+    title: 'Stand-up no Shopping',
+    venue_name: 'Shopping Vale do Aço',
+    neighborhood: 'Industrial',
+    starts_at: '2030-11-22T21:00:00-03:00',
+    environment: 'coberto',
+  });
+  const tomorrow = makeEvent('tmrw', {
+    title: 'Feira no Cariru',
+    venue_name: 'Teatro Zélia Olguin',
+    neighborhood: 'Cariru',
+    starts_at: '2030-11-23T10:00:00-03:00',
+  });
 
-  assert.equal(filterMapEvents(list, now, 'covered').length, 1);
-  assert.equal(filterMapEvents(list, now, 'free').length, 1);
-  assert.equal(filterMapEvents(list, now, 'all', 'horto').length, 1);
+  assert.equal(isTonightEvent(tonightFar, now), true);
+  assert.equal(isTonightEvent(tomorrow, now), false);
+  assert.deepEqual(
+    filterMapEvents([soon, tonightFar, tomorrow], now, { filter: 'now' }).map((e) => e.id),
+    ['soon'],
+  );
+  assert.deepEqual(
+    filterMapEvents([soon, tonightFar, tomorrow], now, { filter: 'tonight' }).map((e) => e.id),
+    ['soon', 'far'],
+  );
+  assert.deepEqual(
+    filterMapEvents([soon, tonightFar, tomorrow], now, { query: 'shopping' }).map((e) => e.id),
+    ['far'],
+  );
+  assert.deepEqual(
+    filterMapEvents([soon, tonightFar, tomorrow], now, {
+      nearUser: { lng: -42.5482, lat: -19.4718 }, // Parque Ipanema (~3.4 km do Shopping)
+      radiusKm: 2,
+    }).map((e) => e.id),
+    ['soon'],
+  );
+  assert.equal(classifyEventLayer(tonightFar, now.getTime()), 'covered');
+  assert.equal(formatDistance(0.42), '400 m');
+  assert.equal(formatDistance(1.66), '1,7 km');
+  assert.ok(distanceKm({ lng: -42.5482, lat: -19.4718 }, { lng: -42.5663, lat: -19.4971 }) > 2.5);
+  assert.equal(createCirclePolygon({ lng: -42.5482, lat: -19.4718 }, 2).features.length, 1);
   assert.ok(
-    googleMapsRouteUrl(list[0]).startsWith('https://www.google.com/maps/search/?api=1&query='),
+    googleMapsRouteUrl(soon).startsWith('https://www.google.com/maps/search/?api=1&query='),
   );
 });
