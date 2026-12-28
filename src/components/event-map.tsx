@@ -101,14 +101,13 @@ export function EventMap({
         container: containerRef.current,
         style: IPATINGA_DARK_MAP_STYLE,
         center: IPATINGA_CENTER,
-        zoom: 12.6,
+        zoom: 12.8,
         attributionControl: { compact: true },
       });
       instance.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-      instance.on('load', () => setMapReady(true));
-      instance.on('error', () => {
-        // Apenas marca erro se o mapa nem chegou a carregar
-        if (!mapRef.current?.loaded()) setMapError(true);
+      instance.on('load', () => {
+        setMapReady(true);
+        setMapError(false);
       });
       mapRef.current = instance;
     } catch {

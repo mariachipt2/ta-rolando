@@ -273,7 +273,7 @@ function App() {
         : path === '/programacao-compartilhada' ? 'Programação compartilhada | Tá Rolando'
         : path === '/organizadores' ? 'Organizadores | Tá Rolando'
         : path === '/cobertos' ? 'Tá chovendo? Locais cobertos | Tá Rolando'
-        : path === '/mapa' ? 'Mapa dos rolês em Ipatinga | Tá Rolando'
+        : path === '/mapa' || path === '/map' ? 'Mapa dos rolês em Ipatinga | Tá Rolando'
         : path === '/fim-de-semana' ? 'Resumo do fim de semana | Tá Rolando'
         : path === '/linha-do-tempo'
           ? 'Calendário de eventos | Tá Rolando'
@@ -352,7 +352,7 @@ function App() {
           <AgendaSpecialPage key={revision} events={data?.events||[]} error={data?.error} selection={Object.fromEntries(new URLSearchParams(location.hash.split('?')[1]||''))}/>
         ) : path === '/cobertos' ? (
           <CoveredEvents events={data?.events||[]} error={data?.error} initialPeriod={new URLSearchParams(location.hash.split('?')[1]||'').get('periodo')}/>
-        ) : path === '/mapa' ? (
+        ) : path === '/mapa' || path === '/map' ? (
           <Suspense fallback={<div className="shell page" role="status">Carregando mapa de Ipatinga…</div>}>
             <EventMap events={data?.events||[]} error={data?.error}/>
           </Suspense>
