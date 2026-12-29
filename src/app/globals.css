@@ -3512,6 +3512,175 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
   transform: translateY(-1px);
   border-color: rgba(232, 121, 249, 0.8);
 }
+.swipe-new-tag {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #c4ff4d;
+  color: #0b0d14;
+  line-height: 1.2;
+}
+
+/* Home Prominent Swipe Promo Card */
+.swipe-promo-home {
+  margin-block: 14px 22px;
+}
+.swipe-promo-card {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.85fr);
+  align-items: center;
+  gap: 24px;
+  padding: 28px 30px;
+  border-radius: 26px;
+  border: 1px solid rgba(232, 121, 249, 0.34);
+  background:
+    radial-gradient(65% 95% at 90% 50%, rgba(192, 132, 252, 0.22), transparent 70%),
+    radial-gradient(50% 80% at 10% 0%, rgba(196, 255, 77, 0.14), transparent 72%),
+    linear-gradient(145deg, #161525 0%, #10121c 60%, #1a1328 100%);
+  box-shadow: 0 22px 52px -24px rgba(0, 0, 0, 0.9);
+  text-decoration: none;
+  color: var(--text);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 220ms ease;
+}
+.swipe-promo-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(196, 255, 77, 0.55);
+  box-shadow: 0 28px 64px -22px rgba(0, 0, 0, 0.95);
+}
+.swipe-promo-copy {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  position: relative;
+  z-index: 2;
+}
+.swipe-promo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #f5d0fe;
+  background: rgba(232, 121, 249, 0.16);
+  border: 1px solid rgba(232, 121, 249, 0.42);
+}
+.swipe-promo-copy h2 {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.7vw, 2.15rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+}
+.swipe-promo-copy p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #c7cad9;
+  max-width: 540px;
+}
+.swipe-promo-cta {
+  margin-top: 4px;
+}
+.swipe-promo-fan {
+  position: relative;
+  height: 196px;
+  display: grid;
+  place-items: center;
+}
+.swipe-fan-card {
+  position: absolute;
+  width: 126px;
+  height: 172px;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: #231e38;
+  box-shadow: 0 18px 36px -12px rgba(0, 0, 0, 0.85);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.swipe-fan-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.swipe-fan-fallback {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  color: #c4ff4d;
+}
+.swipe-fan-card.fan-0 {
+  transform: translateX(-48px) rotate(-11deg) scale(0.92);
+  z-index: 1;
+  opacity: 0.85;
+}
+.swipe-fan-card.fan-1 {
+  transform: translateY(-4px) rotate(3deg) scale(1.04);
+  z-index: 3;
+  border-color: rgba(196, 255, 77, 0.7);
+}
+.swipe-fan-card.fan-2 {
+  transform: translateX(50px) rotate(13deg) scale(0.92);
+  z-index: 2;
+  opacity: 0.85;
+}
+.swipe-promo-card:hover .swipe-fan-card.fan-0 {
+  transform: translateX(-62px) rotate(-15deg) scale(0.94);
+}
+.swipe-promo-card:hover .swipe-fan-card.fan-1 {
+  transform: translateY(-8px) rotate(5deg) scale(1.07);
+}
+.swipe-promo-card:hover .swipe-fan-card.fan-2 {
+  transform: translateX(64px) rotate(17deg) scale(0.94);
+}
+.swipe-fan-stamp {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 2px solid #c4ff4d;
+  background: rgba(10, 12, 18, 0.82);
+  color: #c4ff4d;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  transform: rotate(-10deg);
+}
+@media (max-width: 760px) {
+  .swipe-promo-card {
+    grid-template-columns: 1fr;
+    padding: 20px 18px;
+    gap: 18px;
+  }
+  .swipe-promo-fan {
+    height: 158px;
+    order: -1;
+  }
+  .swipe-fan-card {
+    width: 104px;
+    height: 142px;
+  }
+  .swipe-promo-cta {
+    width: 100%;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-promo-card,
+  .swipe-promo-card:hover,
+  .swipe-fan-card {
+    transition: none;
+  }
+}
 
 /* 3D Holographic VIP Pass Modal (DICE.fm / Apple Wallet inspired) */
 .holo-pass-trigger {

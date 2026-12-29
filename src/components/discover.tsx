@@ -365,7 +365,7 @@ export function Discover({
             >
               ✦ Gratuitos
             </m.button>
-            <Link href="/swipe" className="swipe-shortcut"><Flame size={16}/> Swipe</Link>
+            <Link href="/swipe" className="swipe-shortcut"><Flame size={16}/> Swipe <b className="swipe-new-tag">NOVO</b></Link>
             <Link href="/cobertos" className="rain-shortcut"><Umbrella size={16}/> Tá chovendo?</Link>
             {hideNightlife && <m.button className="active" aria-pressed="true" whileTap={reduceMotion ? undefined : { scale: 0.96 }} onClick={() => updateNightlife(false)}>
               Bares e baladas ocultos <X size={15} aria-hidden="true" />
@@ -459,6 +459,44 @@ export function Discover({
         <HomeSpotlight events={spotlight} />
       </section>
       {preview && <nav className="shell discovery-category-nav" aria-label="Escolha o tipo de rolê"><div className="discovery-category-heading"><span>QUAL É A SUA VIBE?</span><small>Escolha e explore</small></div><div className="discovery-category-strip"><button type="button" className={!category?'is-selected':''} aria-pressed={!category} onClick={()=>setCategory('')}><DiscoveryCategoryArt icon="Sparkles"/><span>Todos os rolês</span></button>{categories.filter(c=>!hideNightlife||!isNightlifeCategory(c)).map(c=><button type="button" key={c.id} className={category===c.id?'is-selected':''} aria-pressed={category===c.id} onClick={()=>setCategory(category===c.id?'':c.id)}><DiscoveryCategoryArt icon={c.icon}/><span>{c.name}</span></button>)}</div></nav>}
+      {!active && future.length > 0 && (
+        <section className="shell swipe-promo-home" aria-label="Novidade: Swipe de rolês">
+          <Link href="/swipe" className="swipe-promo-card">
+            <div className="swipe-promo-copy">
+              <span className="swipe-promo-badge">
+                <Flame size={14} aria-hidden="true" /> NOVIDADE · MODO SWIPE
+              </span>
+              <h2>
+                Bora ou passa? Escolha seu próximo rolê arrastando<span className="lime">.</span>
+              </h2>
+              <p>
+                Arraste pra direita nos eventos que têm a sua cara, monte sua lista de Matches em
+                segundos e mande pronta pra turma no WhatsApp ou nos Stories.
+              </p>
+              <span className="button lime-button swipe-promo-cta">
+                Experimentar o Swipe <ArrowUpRight size={18} aria-hidden="true" />
+              </span>
+            </div>
+            <div className="swipe-promo-fan" aria-hidden="true">
+              {spotlight.slice(0, 3).map((ev, idx) => {
+                const img = ev.cover_url || ev.gallery?.[0];
+                return (
+                  <div key={ev.id} className={`swipe-fan-card fan-${idx}`}>
+                    {img ? (
+                      <img src={img} alt="" loading="lazy" decoding="async" />
+                    ) : (
+                      <div className="swipe-fan-fallback">
+                        <Flame size={24} />
+                      </div>
+                    )}
+                    {idx === 1 && <span className="swipe-fan-stamp">BORA!</span>}
+                  </div>
+                );
+              })}
+            </div>
+          </Link>
+        </section>
+      )}
       {!active && happeningNow.length > 0 && (
         <LazyMotion features={domAnimation} strict>
           <m.div
