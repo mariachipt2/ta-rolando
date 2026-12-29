@@ -531,12 +531,12 @@ export function EventMap({
 
       {/* Filtros de tempo real + Camadas temáticas */}
       <div className="map-controls">
-        <div className="period-list" role="group" aria-label="Quando ir">
+        <div className="map-filter-strip" role="group" aria-label="Quando ir">
           {FILTER_OPTIONS.map((opt) => (
             <button
               key={opt.key}
               type="button"
-              className={filter === opt.key ? 'active' : ''}
+              className={'map-filter-pill' + (filter === opt.key ? ' is-active' : '')}
               aria-pressed={filter === opt.key}
               onClick={() => {
                 setFilter(opt.key);
@@ -546,7 +546,7 @@ export function EventMap({
               {opt.key === 'now' && <i className="map-live-pill-dot" aria-hidden="true" />}
               {opt.key === 'tonight' && <Moon size={14} aria-hidden="true" />}
               {opt.key === 'covered' && <Umbrella size={14} aria-hidden="true" />}
-              {opt.label}
+              <span>{opt.label}</span>
             </button>
           ))}
         </div>
@@ -570,7 +570,7 @@ export function EventMap({
                   aria-hidden="true"
                 />
               )}
-              {opt.label}
+              <span>{opt.label}</span>
             </button>
           ))}
         </div>
@@ -663,31 +663,36 @@ export function EventMap({
                       : { type: 'spring', stiffness: 360, damping: 28 }
                   }
                 >
-                  <button
-                    type="button"
-                    className="map-floating-close"
-                    aria-label="Fechar detalhes do local"
-                    onClick={() => setSelectedPinId(null)}
-                  >
-                    <X size={17} aria-hidden="true" />
-                  </button>
-
-                  {selectedPin.events.length > 1 && (
-                    <div className="map-pin-tabs" role="tablist" aria-label="Eventos neste local">
-                      {selectedPin.events.map((ev, idx) => (
-                        <button
-                          key={ev.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={idx === selectedEventIdx}
-                          className={idx === selectedEventIdx ? 'is-active' : undefined}
-                          onClick={() => setSelectedEventIdx(idx)}
-                        >
-                          {idx + 1}. {ev.title}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  <div className="map-floating-head">
+                    {selectedPin.events.length > 1 ? (
+                      <div className="map-pin-tabs" role="tablist" aria-label="Eventos neste local">
+                        {selectedPin.events.map((ev, idx) => (
+                          <button
+                            key={ev.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={idx === selectedEventIdx}
+                            className={idx === selectedEventIdx ? 'is-active' : undefined}
+                            onClick={() => setSelectedEventIdx(idx)}
+                          >
+                            {idx + 1}. {ev.title}
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="map-floating-head-label">
+                        <MapPin size={13} aria-hidden="true" /> {selectedPin.neighborhood}
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      className="map-floating-close"
+                      aria-label="Fechar detalhes do local"
+                      onClick={() => setSelectedPinId(null)}
+                    >
+                      <X size={17} aria-hidden="true" />
+                    </button>
+                  </div>
 
                   <div className="map-floating-body">
                     {(selectedEvent.cover_url || selectedEvent.gallery?.[0]) && (

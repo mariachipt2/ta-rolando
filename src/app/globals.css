@@ -3016,19 +3016,52 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
   max-width: 680px;
 }
 .map-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px 14px;
+  display: grid;
+  gap: 8px;
   margin-bottom: 14px;
+}
+.map-filter-strip,
+.map-layer-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.map-filter-strip::-webkit-scrollbar,
+.map-layer-chips::-webkit-scrollbar {
+  display: none;
+}
+.map-filter-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: #d6dae6;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.map-filter-pill.is-active {
+  background: #fafaf8;
+  border-color: #fafaf8;
+  color: #0b0d14;
 }
 .map-search-bar {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 10px;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 .map-search-input {
   display: flex;
@@ -3036,8 +3069,8 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
   gap: 10px;
   margin: 0;
   padding: 0 14px;
-  min-height: 48px;
-  border-radius: 18px;
+  min-height: 46px;
+  border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(20, 22, 32, 0.9);
   color: var(--muted);
@@ -3065,7 +3098,7 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
   color: var(--text);
 }
 .map-nearby-btn {
-  min-height: 48px;
+  min-height: 46px;
   border-radius: 16px;
   white-space: nowrap;
 }
@@ -3076,23 +3109,22 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
   background: #c4ff4d;
   box-shadow: 0 0 8px #c4ff4d;
   display: inline-block;
-}
-.map-layer-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-shrink: 0;
 }
 .map-layer-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 11px;
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 5px 11px;
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(255, 255, 255, 0.03);
   color: var(--muted);
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
   transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 .map-layer-chip.is-active {
@@ -3109,7 +3141,26 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
 }
 @media (max-width: 820px) {
   .map-search-bar {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .map-search-input {
+    grid-column: 1 / -1;
+  }
+  .map-nearby-btn {
+    padding: 8px 10px;
+    font-size: 12.5px;
+    justify-content: center;
+    min-height: 42px;
+  }
+  .map-hood-select {
+    min-width: 0;
+  }
+  .map-hood-select select {
+    min-height: 42px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+    border-radius: 14px;
   }
 }
 .map-hood-select {
@@ -3304,15 +3355,29 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
   display: grid;
   gap: 12px;
 }
+.map-floating-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.map-floating-head-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  min-width: 0;
+}
 .map-floating-close {
-  position: absolute;
-  top: 12px;
-  right: 12px;
   width: 32px;
   height: 32px;
+  flex-shrink: 0;
   border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
   color: var(--text);
   display: grid;
   place-items: center;
@@ -3321,7 +3386,12 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
   display: flex;
   gap: 6px;
   overflow-x: auto;
-  padding-right: 34px;
+  min-width: 0;
+  flex: 1;
+  scrollbar-width: none;
+}
+.map-pin-tabs::-webkit-scrollbar {
+  display: none;
 }
 .map-pin-tabs button {
   padding: 5px 10px;
@@ -3331,6 +3401,7 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
   color: var(--muted);
   font-size: 12px;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .map-pin-tabs button.is-active {
   background: rgba(196, 255, 77, 0.16);
@@ -3341,7 +3412,6 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
   display: flex;
   gap: 14px;
   align-items: flex-start;
-  padding-right: 28px;
 }
 .map-floating-thumb {
   width: 82px;
@@ -3392,12 +3462,31 @@ html[data-special-theme="gta"] .home-hero .gta-theme-title>.gta-theme-six,
   }
 }
 @media (max-width: 540px) {
+  .map-page-head {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .map-page-head h1 {
+    font-size: 1.75rem;
+    margin: 4px 0 0;
+  }
+  .map-recenter-btn {
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 12.5px;
+  }
   .map-canvas-shell {
-    min-height: 440px;
+    min-height: 430px;
+  }
+  .map-floating-card {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    padding: 13px;
   }
   .map-floating-thumb {
-    width: 68px;
-    height: 86px;
+    width: 66px;
+    height: 84px;
   }
   .map-hood-select {
     width: 100%;
