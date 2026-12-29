@@ -38,6 +38,7 @@ import { transport, loadPublic, loadAdmin, configured } from "./api";
 const AdminLogin = lazy(() => import("@/components/admin-login").then(({ AdminLogin }) => ({ default: AdminLogin })));
 const AdminPanel = lazy(() => import("@/components/admin-panel").then(({ AdminPanel }) => ({ default: AdminPanel })));
 const EventMap = lazy(() => import("@/components/event-map").then(({ EventMap }) => ({ default: EventMap })));
+const SwipeDeck = lazy(() => import("@/components/swipe-deck").then(({ SwipeDeck }) => ({ default: SwipeDeck })));
 import "@/app/globals.css";
 configureTransport(transport);
 const route = () => location.hash.slice(1).split("?")[0] || "/";
@@ -274,6 +275,7 @@ function App() {
         : path === '/organizadores' ? 'Organizadores | Tá Rolando'
         : path === '/cobertos' ? 'Tá chovendo? Locais cobertos | Tá Rolando'
         : path === '/mapa' || path === '/map' ? 'Mapa dos rolês em Ipatinga | Tá Rolando'
+        : path === '/swipe' ? 'Swipe de rolês | Tá Rolando'
         : path === '/fim-de-semana' ? 'Resumo do fim de semana | Tá Rolando'
         : path === '/linha-do-tempo'
           ? 'Calendário de eventos | Tá Rolando'
@@ -355,6 +357,10 @@ function App() {
         ) : path === '/mapa' || path === '/map' ? (
           <Suspense fallback={<div className="shell page" role="status">Carregando mapa de Ipatinga…</div>}>
             <EventMap events={data?.events||[]} error={data?.error}/>
+          </Suspense>
+        ) : path === '/swipe' ? (
+          <Suspense fallback={<div className="shell page" role="status">Preparando pilha de rolês…</div>}>
+            <SwipeDeck events={data?.events||[]} error={data?.error}/>
           </Suspense>
         ) : path === '/fim-de-semana' ? (
           <WeekendSummary key={revision} events={data?.events||[]} error={data?.error} initialStart={new URLSearchParams(location.hash.split('?')[1]||'').get('inicio')}/>

@@ -2,8 +2,10 @@
 import { request, navigate } from "@/lib/transport";
 import { useEffect, useState, useRef } from "react";
 import Script from "next/script";
-import { Check, Plus, Users } from "lucide-react";
+import { Check, Plus, Sparkles, Users } from "lucide-react";
+import type { Event } from "@/lib/types";
 import { TicketLink } from "./ticket-link";
+import { HolographicPassModal } from "./holographic-pass";
 declare global {
   interface Window {
     turnstile?: {
@@ -16,6 +18,7 @@ declare global {
 export function Attendance({
   id,
   count,
+  event,
   disabled = false,
   onChange,
   prominent = false,
@@ -23,12 +26,14 @@ export function Attendance({
 }: {
   id: string;
   count: number;
+  event?: Event;
   disabled?: boolean;
   onChange?: (attending: boolean) => void;
   prominent?: boolean;
   floating?: { title: string; price: string; ticket: string };
 }) {
   const [going, setGoing] = useState(false),
+    [passOpen, setPassOpen] = useState(false),
     [total, setTotal] = useState(count),
     [ready, setReady] = useState(false),
     [busy, setBusy] = useState(false),
@@ -120,6 +125,7 @@ export function Attendance({
       if (!r.ok) throw Error(d.error);
       setGoing(d.attending);
       setTotal(d.count);
+      if (d.attending && event) setPassOpen(true);
       onChange?.(d.attending);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Falha ao salvar.");
@@ -171,6 +177,23 @@ export function Attendance({
         <small role="status">
           Salvo na sua agenda. Toque novamente para retirar.
         </small>
+      )}
+      {going && event && (
+        <button
+          type="button"
+          className="button secondary holo-pass-trigger"
+          onClick={() => setPassOpen(true)}
+        >
+          <Sparkles size={16} aria-hidden="true" /> Ver meu Passe Holográfico
+        </button>
+      )}
+      {event && (
+        <HolographicPassModal
+          open={passOpen}
+          event={event}
+          attendeeNumber={Math.max(1, total)}
+          onClose={() => setPassOpen(false)}
+        />
       )}
       {sitekey && !disabled && (
         <>

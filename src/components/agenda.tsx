@@ -51,6 +51,7 @@ export function Agenda({ events }: { events: Event[] }) {
                 <Attendance
                   id={e.id}
                   count={e.interest_count}
+                  event={e}
                   disabled={!upcoming(e,new Date(now)) || e.status === "cancelled"}
                   onChange={(going) => {
                     if (!going) setIds(ids!.filter((id) => id !== e.id));

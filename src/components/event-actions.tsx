@@ -29,6 +29,7 @@ export function EventActions({ event: e }: { event: Event }) {
       <Attendance
         id={e.id}
         count={e.interest_count}
+        event={e}
         disabled={unavailable}
         prominent
         floating={{ title: e.title, price, ticket }}

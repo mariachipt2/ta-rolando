@@ -365,6 +365,7 @@ export function Discover({
             >
               ✦ Gratuitos
             </m.button>
+            <Link href="/swipe" className="swipe-shortcut"><Flame size={16}/> Swipe</Link>
             <Link href="/cobertos" className="rain-shortcut"><Umbrella size={16}/> Tá chovendo?</Link>
             {hideNightlife && <m.button className="active" aria-pressed="true" whileTap={reduceMotion ? undefined : { scale: 0.96 }} onClick={() => updateNightlife(false)}>
               Bares e baladas ocultos <X size={15} aria-hidden="true" />
