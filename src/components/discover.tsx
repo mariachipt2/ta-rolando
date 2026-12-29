@@ -1,5 +1,6 @@
 "use client";
 import { artistName } from '@/lib/artists';
+import { fuzzySearchEvents } from '@/lib/fuzzy-search';
 import {trendingEvents} from '@/lib/trending';
 import {GtaThemeIdentity,GtaThemeRibbon} from './gta-theme-identity';
 import { AgendaSpecialBanner } from './agenda-special-banner';
@@ -209,21 +210,21 @@ export function Discover({
       (!hideNightlife || (!e.nightlife_venue && !nightlifeCategories.has(e.category_id) && !isNightlifeCategory(e.categories)))),
     [events, now, hideNightlife, nightlifeCategories],
   );
-  const filtered = future.filter(
+  const filteredBase = future.filter(
     (e) =>
-      (!query ||
-        artistName([e.title, ...(e.artists || []).map(artist => artist.name)].join(' '))
-          .includes(artistName(query))) &&
       (!childrenOnly || forChildren(e)) &&
       (!category || e.category_id === category) &&
       (period === "all" || inPeriod(e.starts_at, e.ends_at, period,new Date(now))) &&
       matchesPrice(e, price, minPrice, maxPrice) &&
       (!place ||
-        `${e.venue_name} ${e.neighborhood}`
-          .toLowerCase()
-          .includes(place.toLowerCase())) &&
+        artistName(`${e.venue_name} ${e.neighborhood}`)
+          .includes(artistName(place))) &&
       (!date ||
         (day(e.starts_at) <= date && day(e.ends_at || e.starts_at) >= date)),
+  );
+  const filtered = useMemo(
+    () => (query.trim() ? fuzzySearchEvents(filteredBase, query) : filteredBase),
+    [filteredBase, query],
   );
   const spotlight = useMemo(() => {
     const hasCover = (event: Event) => Boolean(event.cover_url || event.gallery?.[0]);

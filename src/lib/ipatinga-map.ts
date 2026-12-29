@@ -4,6 +4,7 @@ import { agendaSelection } from './daily-agenda';
 import { inPeriod, TZ } from './dates';
 import { forChildren, isNightlifeCategory } from './event-discovery';
 import { getEventLiveStatus } from './event-live-status';
+import { fuzzySearchEvents } from './fuzzy-search';
 
 export const IPATINGA_CENTER: [number, number] = [-42.5415, -19.4728]; // [lng, lat]
 export const NEARBY_RADIUS_KM = 2;
@@ -289,9 +290,8 @@ export function filterMapEvents(
   const nowMs = now.getTime();
   const base = agendaSelection(events, '', now, 'all').events;
   const targetHood = norm(neighborhood);
-  const needle = norm(query);
 
-  return base.filter((event) => {
+  const narrowed = base.filter((event) => {
     if (filter === 'now' && !getEventLiveStatus(event, nowMs)) return false;
     if (filter === 'tonight' && !isTonightEvent(event, now)) return false;
     if (filter === 'weekend' && !inPeriod(event.starts_at, event.ends_at, 'weekend', now)) {
@@ -310,19 +310,6 @@ export function filterMapEvents(
 
     if (targetHood && norm(event.neighborhood || '') !== targetHood) return false;
 
-    if (needle) {
-      const hay = norm(
-        [
-          event.title,
-          event.venue_name,
-          event.neighborhood,
-          event.categories?.name || '',
-          ...(event.artists || []).map((a) => a.name),
-        ].join(' '),
-      );
-      if (!hay.includes(needle)) return false;
-    }
-
     if (nearUser) {
       const coords = resolveEventCoordinates(event);
       if (distanceKm(nearUser, coords) > radiusKm) return false;
@@ -330,6 +317,8 @@ export function filterMapEvents(
 
     return true;
   });
+
+  return query.trim() ? fuzzySearchEvents(narrowed, query) : narrowed;
 }
 
 export function groupMapPins(
