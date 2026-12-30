@@ -19,6 +19,11 @@ import {
   SlidersHorizontal,
   Sparkles,
   Flame,
+  Route,
+  Heart,
+  Wallet,
+  PartyPopper,
+  Sun,
   CalendarDays,
   X,
 } from "lucide-react";
@@ -365,7 +370,8 @@ export function Discover({
             >
               ✦ Gratuitos
             </m.button>
-            <Link href="/swipe" className="swipe-shortcut"><Flame size={16}/> Swipe <b className="swipe-new-tag">NOVO</b></Link>
+            <Link href="/roteiro" className="itinerary-shortcut"><Route size={16}/> Roteiro <b className="swipe-new-tag">NOVO</b></Link>
+            <Link href="/swipe" className="swipe-shortcut"><Flame size={16}/> Swipe</Link>
             <Link href="/cobertos" className="rain-shortcut"><Umbrella size={16}/> Tá chovendo?</Link>
             {hideNightlife && <m.button className="active" aria-pressed="true" whileTap={reduceMotion ? undefined : { scale: 0.96 }} onClick={() => updateNightlife(false)}>
               Bares e baladas ocultos <X size={15} aria-hidden="true" />
@@ -459,6 +465,58 @@ export function Discover({
         <HomeSpotlight events={spotlight} />
       </section>
       {preview && <nav className="shell discovery-category-nav" aria-label="Escolha o tipo de rolê"><div className="discovery-category-heading"><span>QUAL É A SUA VIBE?</span><small>Escolha e explore</small></div><div className="discovery-category-strip"><button type="button" className={!category?'is-selected':''} aria-pressed={!category} onClick={()=>setCategory('')}><DiscoveryCategoryArt icon="Sparkles"/><span>Todos os rolês</span></button>{categories.filter(c=>!hideNightlife||!isNightlifeCategory(c)).map(c=><button type="button" key={c.id} className={category===c.id?'is-selected':''} aria-pressed={category===c.id} onClick={()=>setCategory(category===c.id?'':c.id)}><DiscoveryCategoryArt icon={c.icon}/><span>{c.name}</span></button>)}</div></nav>}
+      {!active && future.length > 0 && (
+        <section className="shell itinerary-promo-home" aria-label="Novidade: Montador de Roteiro da Noite">
+          <div className="itinerary-promo-card">
+            <div className="itinerary-promo-copy">
+              <span className="itinerary-promo-badge">
+                <Route size={14} aria-hidden="true" /> NOVIDADE · ESQUENTA → ROLÊ PRINCIPAL
+              </span>
+              <h2>
+                Monte o roteiro completo da sua noite em 1 clique<span className="lime">.</span>
+              </h2>
+              <p>
+                Escolha a vibe e o site encaixa duas paradas em Ipatinga sem choque de horário,
+                calculando a distância entre os bairros e a estimativa de gasto por pessoa.
+              </p>
+            </div>
+            <div className="itinerary-promo-vibes" aria-label="Escolha uma vibe para montar o roteiro">
+              <Link href="/roteiro?vibe=casal" className="itinerary-vibe-pill">
+                <Heart size={16} aria-hidden="true" />
+                <span>
+                  <strong>Casal</strong>
+                  <small>Clima a dois</small>
+                </span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+              <Link href="/roteiro?vibe=economica" className="itinerary-vibe-pill">
+                <Wallet size={16} aria-hidden="true" />
+                <span>
+                  <strong>Galera econômica</strong>
+                  <small>Gastando pouco</small>
+                </span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+              <Link href="/roteiro?vibe=noitada" className="itinerary-vibe-pill">
+                <PartyPopper size={16} aria-hidden="true" />
+                <span>
+                  <strong>Noitada completa</strong>
+                  <small>Bar + show/festa</small>
+                </span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+              <Link href="/roteiro?vibe=familia" className="itinerary-vibe-pill">
+                <Sun size={16} aria-hidden="true" />
+                <span>
+                  <strong>Tarde em família</strong>
+                  <small>Leve e livre</small>
+                </span>
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
       {!active && future.length > 0 && (
         <section className="shell swipe-promo-home" aria-label="Novidade: Swipe de rolês">
           <Link href="/swipe" className="swipe-promo-card">

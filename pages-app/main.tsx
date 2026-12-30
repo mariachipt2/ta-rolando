@@ -39,6 +39,7 @@ const AdminLogin = lazy(() => import("@/components/admin-login").then(({ AdminLo
 const AdminPanel = lazy(() => import("@/components/admin-panel").then(({ AdminPanel }) => ({ default: AdminPanel })));
 const EventMap = lazy(() => import("@/components/event-map").then(({ EventMap }) => ({ default: EventMap })));
 const SwipeDeck = lazy(() => import("@/components/swipe-deck").then(({ SwipeDeck }) => ({ default: SwipeDeck })));
+const NightItineraryBuilder = lazy(() => import("@/components/night-itinerary-builder").then(({ NightItineraryBuilder }) => ({ default: NightItineraryBuilder })));
 import "@/app/globals.css";
 configureTransport(transport);
 const route = () => location.hash.slice(1).split("?")[0] || "/";
@@ -276,6 +277,7 @@ function App() {
         : path === '/cobertos' ? 'Tá chovendo? Locais cobertos | Tá Rolando'
         : path === '/mapa' || path === '/map' ? 'Mapa dos rolês em Ipatinga | Tá Rolando'
         : path === '/swipe' ? 'Swipe de rolês | Tá Rolando'
+        : path === '/roteiro' ? 'Roteiro da noite — Esquenta + Principal | Tá Rolando'
         : path === '/fim-de-semana' ? 'Resumo do fim de semana | Tá Rolando'
         : path === '/linha-do-tempo'
           ? 'Calendário de eventos | Tá Rolando'
@@ -361,6 +363,10 @@ function App() {
         ) : path === '/swipe' ? (
           <Suspense fallback={<div className="shell page" role="status">Preparando pilha de rolês…</div>}>
             <SwipeDeck events={data?.events||[]} error={data?.error}/>
+          </Suspense>
+        ) : path === '/roteiro' ? (
+          <Suspense fallback={<div className="shell page" role="status">Montando roteiros em Ipatinga…</div>}>
+            <NightItineraryBuilder events={data?.events||[]} error={data?.error} initialVibe={new URLSearchParams(location.hash.split('?')[1]||'').get('vibe')}/>
           </Suspense>
         ) : path === '/fim-de-semana' ? (
           <WeekendSummary key={revision} events={data?.events||[]} error={data?.error} initialStart={new URLSearchParams(location.hash.split('?')[1]||'').get('inicio')}/>
